@@ -1,0 +1,2899 @@
+<title>Aiogram Pro</title>
+<style>
+:root{
+  --bg:#080b12; --bg2:#0d1420; --panel:#121a29; --panel2:#0f1725;
+  --line:#1e2b40; --line2:#2a3c58;
+  --ink:#e8eefc; --ink2:#9db0d0; --ink3:#6b7f9e;
+  --tg:#2aabee; --tg2:#229ed9;
+  --acc:#ffb020; --ok:#34d399; --bad:#f87171; --vio:#a78bfa;
+  --code-bg:#0a1020;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --slide-pad:clamp(24px,4.5vw,72px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1100px 620px at 12% -10%,rgba(42,171,238,.16),transparent 60%),
+    radial-gradient(900px 520px at 92% 108%,rgba(167,139,250,.13),transparent 62%),
+    radial-gradient(700px 420px at 78% 8%,rgba(255,176,32,.06),transparent 60%);
+}
+
+/* ---------- deck shell ---------- */
+#deck{position:relative;height:100%;width:100%;z-index:1}
+.slide{
+  position:absolute;inset:0;display:none;
+  padding:var(--slide-pad);padding-bottom:calc(var(--slide-pad) + 62px);
+  overflow-y:auto;overflow-x:hidden;
+  animation:in .34s cubic-bezier(.22,.75,.3,1);
+  scrollbar-width:thin;scrollbar-color:var(--line2) transparent;
+}
+.slide::-webkit-scrollbar{width:9px}
+.slide::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px}
+.slide.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.wrap{max-width:1180px;margin:0 auto;min-height:100%}
+
+/* ---------- typography ---------- */
+h1{font-size:clamp(30px,4.6vw,60px);line-height:1.06;margin:0 0 18px;letter-spacing:-.025em;font-weight:800}
+h2{font-size:clamp(24px,3.3vw,42px);line-height:1.14;margin:0 0 20px;letter-spacing:-.02em;font-weight:750}
+h3{font-size:clamp(17px,2vw,23px);margin:26px 0 12px;color:#fff;font-weight:700}
+p{font-size:clamp(15px,1.35vw,18.5px);line-height:1.66;color:var(--ink2);margin:0 0 14px;max-width:80ch}
+b,strong{color:#fff;font-weight:650}
+a{color:var(--tg)}
+.lead{font-size:clamp(16.5px,1.7vw,22px);color:#c4d3ec;max-width:74ch;line-height:1.6}
+.eyebrow{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--tg);
+  background:rgba(42,171,238,.09);border:1px solid rgba(42,171,238,.28);
+  padding:6px 13px;border-radius:99px;margin-bottom:20px;font-weight:600;
+}
+.dim{color:var(--ink3)}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{font-size:clamp(14.5px,1.3vw,17.5px);line-height:1.72;color:var(--ink2);margin-bottom:9px}
+li::marker{color:var(--tg)}
+ul.clean{list-style:none;padding-left:0}
+ul.clean li{padding-left:30px;position:relative}
+ul.clean li::before{content:"▸";position:absolute;left:8px;color:var(--tg);font-weight:700}
+ul.check li::before{content:"✓";color:var(--ok)}
+ul.cross li::before{content:"✕";color:var(--bad)}
+
+/* ---------- title slide ---------- */
+.hero{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.hero h1{font-size:clamp(38px,7vw,88px);background:linear-gradient(120deg,#fff 20%,var(--tg) 62%,var(--vio) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(16px,2.1vw,26px);color:var(--ink2);max-width:60ch;line-height:1.5}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{
+  font-family:var(--mono);font-size:12.5px;padding:8px 14px;border-radius:99px;
+  border:1px solid var(--line2);background:var(--panel);color:var(--ink2);
+}
+.chip b{color:var(--tg)}
+
+/* ---------- section divider ---------- */
+.divider{display:flex;flex-direction:column;justify-content:center;min-height:100%;text-align:left}
+.divider .num{
+  font-family:var(--mono);font-size:clamp(64px,13vw,150px);font-weight:800;line-height:.85;
+  background:linear-gradient(160deg,var(--tg),var(--vio));-webkit-background-clip:text;background-clip:text;
+  color:transparent;opacity:.85;margin-bottom:8px;
+}
+.divider h2{font-size:clamp(30px,5.4vw,64px);margin-bottom:14px}
+
+/* ---------- cards & grid ---------- */
+.grid{display:grid;gap:16px;margin:20px 0}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);border-radius:16px;padding:20px 22px;
+}
+.card h4{margin:0 0 9px;font-size:16.5px;color:#fff;display:flex;align-items:center;gap:9px;font-weight:700}
+.card p,.card li{font-size:14.5px;margin-bottom:7px;line-height:1.6}
+.card .ico{font-size:20px;line-height:1}
+.card.tg{border-color:rgba(42,171,238,.35);box-shadow:inset 0 1px 0 rgba(42,171,238,.14)}
+.card.ok{border-color:rgba(52,211,153,.32)}
+.card.bad{border-color:rgba(248,113,113,.32)}
+.card.acc{border-color:rgba(255,176,32,.32)}
+.card.vio{border-color:rgba(167,139,250,.32)}
+
+.note{
+  border-left:3px solid var(--tg);background:rgba(42,171,238,.07);
+  padding:14px 18px;border-radius:0 12px 12px 0;margin:18px 0;
+}
+.note.warn{border-color:var(--acc);background:rgba(255,176,32,.07)}
+.note.danger{border-color:var(--bad);background:rgba(248,113,113,.07)}
+.note.good{border-color:var(--ok);background:rgba(52,211,153,.07)}
+.note p:last-child{margin-bottom:0}
+.note .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--tg);font-weight:700;display:block;margin-bottom:6px}
+.note.warn .tag{color:var(--acc)}
+.note.danger .tag{color:var(--bad)}
+.note.good .tag{color:var(--ok)}
+
+/* ---------- code ---------- */
+.code{
+  position:relative;background:var(--code-bg);border:1px solid var(--line);
+  border-radius:14px;margin:16px 0;overflow:hidden;
+}
+.code-head{
+  display:flex;align-items:center;gap:9px;padding:9px 14px;
+  border-bottom:1px solid var(--line);background:rgba(255,255,255,.018);
+}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.code-name{font-family:var(--mono);font-size:12px;color:var(--ink3);margin-left:4px}
+.copy{
+  margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink3);
+  background:transparent;border:1px solid var(--line2);border-radius:7px;
+  padding:4px 10px;cursor:pointer;transition:.15s;
+}
+.copy:hover{color:var(--tg);border-color:var(--tg)}
+.copy.done{color:var(--ok);border-color:var(--ok)}
+pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--mono);
+  font-size:clamp(11.5px,1.06vw,14.5px);line-height:1.66;color:#d6e2f7;
+  scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+pre::-webkit-scrollbar{height:9px}
+pre::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px}
+code{font-family:var(--mono)}
+p code,li code,td code{
+  background:rgba(42,171,238,.11);border:1px solid rgba(42,171,238,.2);
+  border-radius:6px;padding:1px 6px;font-size:.9em;color:#8fd6ff;
+}
+.tok-kw{color:#ff7bb0;font-weight:600}
+.tok-str{color:#9be48c}
+.tok-num{color:#f5c76e}
+.tok-com{color:#5a6d8c;font-style:italic}
+.tok-fn{color:#7dd3fc}
+.tok-cls{color:#ffd479}
+.tok-dec{color:#c4a6ff}
+.tok-bi{color:#8fd6ff}
+.tok-self{color:#ff9d6b;font-style:italic}
+.hl{display:block;background:rgba(42,171,238,.13);
+  box-shadow:inset 3px 0 0 var(--tg);margin:0 -18px;padding:0 15px}
+
+/* ---------- table ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;display:block;overflow-x:auto}
+.tbl th,.tbl td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{color:#fff;font-weight:650;font-size:13px;text-transform:uppercase;letter-spacing:.06em;
+  background:rgba(255,255,255,.025);white-space:nowrap}
+.tbl td{color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl code{white-space:nowrap}
+
+/* ---------- flow diagram ---------- */
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:20px 0}
+.flow .step{
+  background:var(--panel);border:1px solid var(--line2);border-radius:12px;
+  padding:11px 16px;font-size:14px;color:var(--ink);white-space:nowrap;
+}
+.flow .step b{display:block;font-size:11px;color:var(--tg);font-family:var(--mono);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px;font-weight:700}
+.flow .arr{color:var(--ink3);font-size:19px}
+
+.kbd{
+  font-family:var(--mono);font-size:12px;background:var(--panel);
+  border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:2px 7px;color:var(--ink);
+}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pill{font-family:var(--mono);font-size:12.5px;padding:6px 12px;border-radius:8px;
+  background:rgba(42,171,238,.09);border:1px solid rgba(42,171,238,.24);color:#8fd6ff}
+.pill.v{background:rgba(167,139,250,.09);border-color:rgba(167,139,250,.25);color:#c4b5fd}
+.pill.a{background:rgba(255,176,32,.09);border-color:rgba(255,176,32,.25);color:#fcd34d}
+.pill.g{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.25);color:#6ee7b7}
+
+/* ---------- task box ---------- */
+.task{border:1px dashed var(--line2);border-radius:14px;padding:18px 22px;margin:16px 0;
+  background:rgba(255,176,32,.04)}
+.task h4{margin:0 0 10px;color:var(--acc);font-size:15.5px;display:flex;gap:9px;align-items:center}
+
+/* ---------- chrome ---------- */
+#scrim{position:fixed;left:0;right:0;bottom:0;height:74px;z-index:55;pointer-events:none;
+  background:linear-gradient(to top,var(--bg) 34%,rgba(8,11,18,.82) 68%,transparent)}
+#bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--tg),var(--vio));
+  z-index:60;transition:width .28s ease;box-shadow:0 0 12px rgba(42,171,238,.55)}
+#hud{position:fixed;bottom:14px;right:18px;z-index:60;display:flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:12px;color:var(--ink3)}
+#hud .sec{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink3)}
+#hud .cnt{color:var(--ink);background:var(--panel);border:1px solid var(--line);
+  border-radius:8px;padding:4px 10px}
+.navbtn{background:var(--panel);border:1px solid var(--line);color:var(--ink2);
+  border-radius:8px;width:30px;height:28px;cursor:pointer;font-size:13px;line-height:1;transition:.15s}
+.navbtn:hover{color:var(--tg);border-color:var(--tg)}
+#hint{position:fixed;bottom:16px;left:18px;z-index:60;font-family:var(--mono);font-size:11.5px;color:var(--ink3)}
+
+/* ---------- overview ---------- */
+#ov{position:fixed;inset:0;background:rgba(6,9,15,.97);z-index:80;display:none;
+  overflow-y:auto;padding:34px clamp(18px,4vw,60px)}
+#ov.on{display:block}
+#ov h3{margin:0 0 20px;font-size:22px}
+.ov-sec{margin-bottom:26px}
+.ov-sec > h4{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tg);margin:0 0 11px;font-weight:700}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.ov-item{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 14px;
+  cursor:pointer;transition:.15s;font-size:13.5px;color:var(--ink2);display:flex;gap:10px}
+.ov-item:hover{border-color:var(--tg);color:#fff;transform:translateY(-2px)}
+.ov-item.cur{border-color:var(--tg);background:rgba(42,171,238,.12);color:#fff}
+.ov-item .n{font-family:var(--mono);font-size:11px;color:var(--ink3);flex:none;padding-top:2px}
+
+/* ---------- layer diagram ---------- */
+.layers{display:flex;flex-direction:column;gap:0;margin:18px 0}
+.layer{
+  display:grid;grid-template-columns:170px 1fr 230px;gap:14px;align-items:center;
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);border-radius:13px;padding:13px 18px;
+}
+.layer .lname{font-weight:700;color:#fff;font-size:15px;display:flex;align-items:center;gap:8px}
+.layer .lrole{color:var(--ink2);font-size:14px;line-height:1.5}
+.layer .lfile{font-family:var(--mono);font-size:11.5px;color:var(--ink3);text-align:right}
+.layer.tg{border-color:rgba(42,171,238,.4)}
+.layer.vio{border-color:rgba(167,139,250,.35)}
+.layer.acc{border-color:rgba(255,176,32,.35)}
+.layer.ok{border-color:rgba(52,211,153,.35)}
+.layer.mut{opacity:.72}
+.lgap{display:flex;justify-content:center;color:var(--ink3);font-size:15px;line-height:1;padding:5px 0}
+@media (max-width:760px){
+  .layer{grid-template-columns:1fr;gap:5px}
+  .layer .lfile{text-align:left}
+}
+/* ---------- trace list ---------- */
+.trace{counter-reset:tr;margin:18px 0;display:flex;flex-direction:column;gap:10px}
+.trace .tr{
+  display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start;
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 16px;
+}
+.trace .tr::before{
+  counter-increment:tr;content:counter(tr);
+  font-family:var(--mono);font-size:12px;font-weight:700;color:var(--tg);
+  background:rgba(42,171,238,.11);border:1px solid rgba(42,171,238,.28);
+  border-radius:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+}
+.trace .tr b{display:block;color:#fff;font-size:14.5px;margin-bottom:3px}
+.trace .tr span{color:var(--ink2);font-size:14px;line-height:1.55}
+.trace .tr code{white-space:nowrap}
+
+@media (max-width:640px){
+  .flow{flex-direction:column;align-items:stretch}
+  .flow .arr{transform:rotate(90deg);text-align:center}
+  #hint{display:none}
+}
+@page{margin:8mm}
+@media print{
+  /* Qorong'i fon saqlanadi — matn oq bo'lgani uchun oq fonda ko'rinmay qolardi */
+  html,body{height:auto;overflow:visible}
+  body{background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body::before,#bar,#scrim,#hud,#hint,#ov,.copy{display:none!important}
+  .slide{position:static;display:block!important;height:auto;min-height:0;overflow:visible;
+    padding:13mm 14mm;animation:none;break-after:page;page-break-after:always;
+    background:var(--bg)}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .wrap{min-height:0;max-width:100%}
+  .hero,.divider{min-height:0}
+  /* Qog'ozda gorizontal aylantirish yo'q — kod va jadvallar o'ralib tushsin */
+  pre{white-space:pre-wrap;word-break:break-word;overflow:visible;font-size:10.5px;line-height:1.55}
+  .tbl{display:table;overflow:visible;font-size:11.5px}
+  .card,.note,.code,.task,.layer,.trace .tr,.tbl tr{break-inside:avoid;page-break-inside:avoid}
+  h1,h2,h3{break-after:avoid;page-break-after:avoid}
+}
+</style>
+<div id="bar"></div>
+<div id="scrim"></div>
+<div id="deck">
+
+<!-- ============ 0. BOSHLANISH ============ -->
+<section class="slide" data-sec="Boshlanish">
+  <div class="wrap hero">
+    <span class="eyebrow">Telegram bot dasturlash · 2026</span>
+    <h1>Aiogram 3<br>noldan pro darajagacha</h1>
+    <p class="sub">Python'da zamonaviy, asinxron Telegram botlar yozishni o'rganamiz — birinchi <code>/start</code> dan tortib, Django admin paneliga ulangan real yetkazib berish tizimigacha.</p>
+    <div class="hero-meta">
+      <span class="chip"><b>aiogram</b> 3.30</span>
+      <span class="chip"><b>Python</b> 3.11+</span>
+      <span class="chip"><b>Django</b> 6.1</span>
+      <span class="chip"><b>16</b> bo'lim</span>
+      <span class="chip"><b>1</b> real loyiha</span>
+    </div>
+    <p class="dim" style="margin-top:34px;font-size:14px">
+      <span class="kbd">←</span> <span class="kbd">→</span> — slaydlar &nbsp;·&nbsp;
+      <span class="kbd">O</span> — mundarija &nbsp;·&nbsp;
+      <span class="kbd">F</span> — to'liq ekran &nbsp;·&nbsp;
+      <span class="kbd">P</span> — chop etish / PDF
+    </p>
+  </div>
+</section>
+
+<section class="slide" data-sec="Boshlanish">
+  <div class="wrap">
+    <span class="eyebrow">Kurs haqida</span>
+    <h2>Nimani o'rganamiz?</h2>
+    <p class="lead">Bu kurs "tugma qanday qo'yiladi" darajasida to'xtamaydi. Oxirida sizda <b>real ishlab turgan biznes bot</b> bo'ladi: mijoz, kuryer, admin — uchala rol uchun.</p>
+    <div class="grid g3">
+      <div class="card tg"><h4><span class="ico">🧱</span>Asoslar</h4><p>Bot API, Dispatcher, router, handler, filtrlar. Aiogram 3 arxitekturasi qanday ishlashini <b>ichidan</b> tushunasiz.</p></div>
+      <div class="card vio"><h4><span class="ico">🎛</span>Interfeys</h4><p>Reply va inline klaviaturalar, <code>CallbackData</code> factory, pagination, dinamik tugmalar.</p></div>
+      <div class="card acc"><h4><span class="ico">🧠</span>Holat (FSM)</h4><p>Ko'p qadamli dialoglar: ro'yxatdan o'tish, buyurtma rasmiylashtirish, tahrirlash oqimlari.</p></div>
+      <div class="card ok"><h4><span class="ico">🗄</span>Baza</h4><p>Django ORM + <code>sync_to_async</code>. Bitta baza — ham bot, ham admin panel uchun.</p></div>
+      <div class="card"><h4><span class="ico">🛡</span>Middleware</h4><p>Autentifikatsiya, throttling, dependency injection, xatoliklarni markazlashgan ushlash.</p></div>
+      <div class="card"><h4><span class="ico">🚀</span>Ishga tushirish</h4><p>Polling vs webhook, systemd, Docker, testlar va monitoring.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="Boshlanish">
+  <div class="wrap">
+    <span class="eyebrow">Yo'l xaritasi</span>
+    <h2>Kurs tuzilishi</h2>
+    <table class="tbl">
+      <tr><th>#</th><th>Bo'lim</th><th>Nimani yopadi</th></tr>
+      <tr><td><code>00</code></td><td>Katta rasm</td><td>Django MVT ↔ bot qatlamlari, papka strukturasi, bog'liqlik qoidalari</td></tr>
+      <tr><td><code>01</code></td><td>Telegram Bot API</td><td>Update, long polling, BotFather, token xavfsizligi</td></tr>
+      <tr><td><code>02</code></td><td>Birinchi bot</td><td>O'rnatish, <code>Bot</code>, <code>Dispatcher</code>, echo bot</td></tr>
+      <tr><td><code>03</code></td><td>Router va handler</td><td>Yo'naltirish, tartib, modulli struktura</td></tr>
+      <tr><td><code>04</code></td><td>Filtrlar</td><td><code>Command</code>, magic filter <code>F</code>, o'z filtringiz</td></tr>
+      <tr><td><code>05</code></td><td>Xabarlar va formatlash</td><td><code>answer</code>, HTML parse mode, media</td></tr>
+      <tr><td><code>06</code></td><td>Klaviaturalar</td><td>Reply, inline, builder, pagination</td></tr>
+      <tr><td><code>07</code></td><td>Callback query</td><td><code>CallbackData</code> factory, tipli tugmalar</td></tr>
+      <tr><td><code>08</code></td><td>FSM</td><td><code>StatesGroup</code>, <code>FSMContext</code>, storage</td></tr>
+      <tr><td><code>09</code></td><td>Middleware &amp; DI</td><td>outer/inner, throttling, auth</td></tr>
+      <tr><td><code>10</code></td><td>Ma'lumotlar bazasi</td><td>Django ORM, <code>sync_to_async</code>, servis qatlami</td></tr>
+      <tr><td><code>11</code></td><td>Xatoliklar</td><td>Error handler, flood control, retry</td></tr>
+      <tr><td><code>12</code></td><td>Real loyiha</td><td>Yetkazib berish boti — 3 rol, Django admin</td></tr>
+      <tr><td><code>13</code></td><td>Testlash</td><td>Mock sessiya, uchidan-uchiga testlar</td></tr>
+      <tr><td><code>14</code></td><td>Deploy</td><td>Webhook, systemd, Docker, monitoring</td></tr>
+      <tr><td><code>15</code></td><td>Universal retsept</td><td>Istalgan botni yozish algoritmi + 20 ta tuzoq</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 00. KATTA RASM ============ -->
+<section class="slide" data-sec="00 · Katta rasm">
+  <div class="wrap divider">
+    <div class="num">00</div>
+    <h2>Katta rasm: bot arxitekturasi</h2>
+    <p class="lead">Django'ni MVT orqali tushunganingizdek — botni ham qatlamlar orqali tushunamiz. Bu xarita butun kurs davomida yoningizda turadi.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="00 · Katta rasm">
+  <div class="wrap">
+    <span class="eyebrow">Tanish tildan</span>
+    <h2>Django MVT ↔ aiogram qatlamlari</h2>
+    <p>Aiogram'da "yangi" hech nima yo'q — Django'dagi <b>xuddi shu rollar</b>, faqat boshqa nom bilan. Chap ustunni bilsangiz, o'ng ustun o'z-o'zidan tushunarli bo'ladi.</p>
+    <table class="tbl">
+      <tr><th>Django</th><th>Vazifasi</th><th>Botdagi ekvivalenti</th><th>Fayl</th></tr>
+      <tr><td><code>urls.py</code></td><td>So'rovni qaysi funksiyaga yo'naltirish</td><td><b>Router + filtr</b></td><td><code>bot/handlers/__init__.py</code></td></tr>
+      <tr><td><code>View</code></td><td>So'rovni qabul qilib, javob qaytarish</td><td><b>Handler</b></td><td><code>bot/handlers/client/cart.py</code></td></tr>
+      <tr><td><code>Model</code></td><td>Ma'lumot va biznes qoidalari</td><td><b>Model + servis</b></td><td><code>core/models.py</code>, <code>bot/services/</code></td></tr>
+      <tr><td><code>Template</code></td><td>Ko'rinish — foydalanuvchi nimani ko'radi</td><td><b>Matn + klaviatura</b></td><td><code>bot/texts.py</code>, <code>bot/keyboards/</code></td></tr>
+      <tr><td><code>Form</code></td><td>Kiruvchi ma'lumotni tekshirish</td><td><b>FSM + validator</b></td><td><code>bot/states/</code>, <code>bot/utils/format.py</code></td></tr>
+      <tr><td><code>Middleware</code></td><td>Har bir so'rov oldidan/keyin</td><td><b>Middleware</b></td><td><code>bot/middlewares/</code></td></tr>
+      <tr><td><code>request.session</code></td><td>Foydalanuvchi holatini eslab qolish</td><td><b>FSMContext + storage</b></td><td><code>MemoryStorage</code> / Redis</td></tr>
+      <tr><td><code>@login_required</code></td><td>Ruxsatni tekshirish</td><td><b>Filtr / router filtri</b></td><td><code>bot/filters/role.py</code></td></tr>
+      <tr><td><code>signals</code></td><td>Hodisaga reaksiya</td><td><b>events</b></td><td><code>bot/utils/events.py</code></td></tr>
+      <tr><td><code>manage.py runserver</code></td><td>Ishga tushirish</td><td><b>manage.py runbot</b></td><td><code>core/management/commands/</code></td></tr>
+    </table>
+    <div class="note good"><span class="tag">Asosiy farq</span><p>Django'da so'rovni <b>brauzer</b> yuboradi va bitta javob kutadi. Botda so'rovni <b>Telegram</b> yuboradi, javob esa bir nechta bo'lishi mumkin — mijozga xabar, adminga bildirishnoma, kuryerga taklif. Shuning uchun bizda <code>events.py</code> qatlami bor.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="00 · Katta rasm">
+  <div class="wrap">
+    <span class="eyebrow">Qatlamlar</span>
+    <h2>Update qanday yo'l bosib o'tadi</h2>
+    <div class="layers">
+      <div class="layer tg"><span class="lname">📡 Telegram</span><span class="lrole">Update yuboradi: matn, tugma bosilishi, lokatsiya, kontakt</span><span class="lfile">getUpdates / webhook</span></div>
+      <div class="lgap">▼</div>
+      <div class="layer"><span class="lname">🎛 Dispatcher</span><span class="lrole">Update'ni qabul qiladi va router'lar zanjiriga uzatadi</span><span class="lfile">bot/loader.py</span></div>
+      <div class="lgap">▼</div>
+      <div class="layer acc"><span class="lname">🛡 Middleware</span><span class="lrole">Throttling → foydalanuvchini bazadan olish → <code>data["user"]</code></span><span class="lfile">bot/middlewares/</span></div>
+      <div class="lgap">▼</div>
+      <div class="layer vio"><span class="lname">🧭 Router + filtr</span><span class="lrole">Qaysi handler? Rol, buyruq, FSM holati, callback prefiksi</span><span class="lfile">bot/handlers/, bot/filters/</span></div>
+      <div class="lgap">▼</div>
+      <div class="layer ok"><span class="lname">⚡️ Handler</span><span class="lrole">Faqat muvofiqlashtiradi: servisni chaqiradi, natijani ko'rinishga beradi</span><span class="lfile">bot/handlers/client/…</span></div>
+      <div class="lgap">▼ ▼</div>
+      <div class="layer"><span class="lname">🗄 Servis</span><span class="lrole">Yagona joy, DB bilan gaplashadigan — <code>sync_to_async</code>, tranzaksiyalar</span><span class="lfile">bot/services/</span></div>
+      <div class="layer mut"><span class="lname">🎨 Ko'rinish</span><span class="lrole">Matn shabloni + klaviatura yig'ish</span><span class="lfile">bot/texts.py, keyboards/, utils/render.py</span></div>
+      <div class="layer mut"><span class="lname">📣 Events</span><span class="lrole">Boshqa rollarga xabar: admin, kuryer, mijoz</span><span class="lfile">bot/utils/events.py</span></div>
+    </div>
+    <div class="note"><span class="tag">Yodda tuting</span><p><b>Handler — yupqa bo'lishi kerak.</b> Agar handler 40 qatordan oshsa, demak unda servis yoki ko'rinish kodi yashiringan. Django'dagi "fat model, thin view" qoidasi bu yerda ham ishlaydi.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="00 · Katta rasm">
+  <div class="wrap">
+    <span class="eyebrow">Papka xaritasi</span>
+    <h2>Nima qayerda turadi</h2>
+    <p>Django app'ida <code>models.py</code>, <code>views.py</code>, <code>urls.py</code> qayerda turishini bilganingizdek — botda ham har bir narsaning <b>bitta aniq joyi</b> bor.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/ — izohlar bilan</span></div>
+<pre><code class="lang-text">bot/
+├── loader.py         Bot + Dispatcher yig'iladi        ← "wsgi.py"
+├── callbacks.py      CallbackData sxemalari            ← "URL pattern"
+├── texts.py          BARCHA matnlar                    ← "templates/"
+│
+├── handlers/         View'lar — rol bo'yicha
+│   ├── __init__.py       router'lar tartibi            ← "urls.py"
+│   ├── common.py         /start, /cancel, ro'yxatdan o'tish
+│   ├── errors.py         global xatolik ushlagich
+│   ├── client/           menu · catalog · cart · checkout · orders · profile
+│   ├── courier/          panel
+│   └── admin/            panel
+│
+├── keyboards/        Tugmalar                          ← "template tags"
+│   ├── reply.py          doimiy menyu klaviaturalari
+│   └── inline.py         xabar ostidagi tugmalar
+│
+├── states/           FSM bosqichlari                   ← "Form"
+├── filters/          Ruxsat va shartlar                ← "@login_required"
+├── middlewares/      auth · throttling                 ← "MIDDLEWARE"
+│
+├── services/         BAZA bilan ishlash                ← "Model manager"
+│   ├── users.py          foydalanuvchi, rol, smena
+│   ├── catalog.py        kategoriya, mahsulot, do'kon sozlamalari
+│   ├── cart.py           savat: add / set_quantity / snapshot
+│   ├── orders.py         buyurtma sikli, kuryer biriktirish
+│   └── stats.py          statistika, hisobotlar
+│
+└── utils/
+    ├── format.py         money() · normalize_phone() · dt()
+    ├── render.py         buyurtma kartasini matnga aylantirish
+    ├── ui.py             callback xabarini xavfsiz tahrirlash
+    ├── notify.py         safe_send() · fan_out()
+    └── events.py         on_order_created() · on_courier_took() …</code></pre>
+    </div>
+    <div class="grid g2">
+      <div class="card tg"><h4><span class="ico">🧭</span>Yangi funksiya qo'shmoqchimisiz?</h4><p>Ketma-ketlik doim bir xil: <b>model → servis → matn → klaviatura → handler → event → test</b>. Shu tartibda yursangiz, hech qachon adashmaysiz.</p></div>
+      <div class="card ok"><h4><span class="ico">🔍</span>Xatolik qidiryapsizmi?</h4><p>Matn noto'g'rimi → <code>texts.py</code>. Tugma ishlamayaptimi → <code>keyboards/</code> + <code>callbacks.py</code>. Ma'lumot noto'g'rimi → <code>services/</code>. Umuman javob yo'qmi → router tartibi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="00 · Katta rasm">
+  <div class="wrap">
+    <span class="eyebrow">Amalda</span>
+    <h2>Bitta tugma bosilishining to'liq yo'li</h2>
+    <p>Mijoz mahsulot kartasidagi <b>«🛒 Savatga qo'shish (2)»</b> tugmasini bosdi. Mana nima bo'ladi:</p>
+    <div class="trace">
+      <div class="tr"><div><b>Telegram → Dispatcher</b><span><code>CallbackQuery</code> keladi, <code>data = "prod:add:12:3:2:0"</code></span></div></div>
+      <div class="tr"><div><b>ThrottlingMiddleware</b><span>Oxirgi bosishdan 0.35 s o'tganmi? Yo'q bo'lsa — «⏳ Sekinroq…» va to'xtash.</span></div></div>
+      <div class="tr"><div><b>AuthMiddleware</b><span><code>TgUser</code> ni bazadan oladi (yoki yaratadi), bloklanganini tekshiradi, <code>data["user"]</code> ga soladi.</span></div></div>
+      <div class="tr"><div><b>Router tanlovi</b><span><code>admin</code> va <code>courier</code> router'lari rol filtridan o'tmaydi → <code>client-catalog</code> router'iga tushadi.</span></div></div>
+      <div class="tr"><div><b>Filtr</b><span><code>ProductCB.filter(F.action == "add")</code> satrni parslab, <code>callback_data</code> obyektini tayyorlaydi.</span></div></div>
+      <div class="tr"><div><b>Handler</b><span><code>add_to_cart(call, callback_data, user)</code> — argumentlar nomi bo'yicha avtomatik keladi.</span></div></div>
+      <div class="tr"><div><b>Servis</b><span><code>catalog.get_product(12)</code> → mahsulot faolmi? <code>cart.add(user_id, 12, 2)</code> → tranzaksiya ichida <code>F("quantity") + 2</code>.</span></div></div>
+      <div class="tr"><div><b>Ko'rinish</b><span><code>texts.PRODUCT_CARD</code> to'ldiriladi, <code>ikb.product_card(...)</code> yangi klaviatura yasaydi.</span></div></div>
+      <div class="tr"><div><b>Javob</b><span><code>call.answer("✅ Savatda 2 ta")</code> — toast. Keyin karta joyida yangilanadi.</span></div></div>
+    </div>
+    <div class="note good"><span class="tag">E'tibor bering</span><p>Handler'da bitta ham <code>Product.objects.filter(...)</code> yo'q, bitta ham qo'lda yig'ilgan matn yo'q. U faqat <b>dirijyor</b>. Shuning uchun uni o'qish ham, test qilish ham oson.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="00 · Katta rasm">
+  <div class="wrap">
+    <span class="eyebrow">Intizom</span>
+    <h2>Qaysi qatlam kimni chaqirishi mumkin</h2>
+    <p>Bog'liqlik <b>faqat bir tomonga</b> yo'naladi. Bu qoidani buzsangiz — aylanma import (circular import) va test qilib bo'lmaydigan kod paydo bo'ladi.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bog'liqlik yo'nalishi</span></div>
+<pre><code class="lang-text">handlers/  ──▶  services/  ──▶  core/models.py
+    │                                  ▲
+    ├────────▶  keyboards/             │
+    ├────────▶  texts.py               │
+    ├────────▶  states/                │
+    ├────────▶  utils/render.py        │
+    └────────▶  utils/events.py  ──────┘
+
+filters/    ◀── router tomonidan ishlatiladi
+middlewares/ ──▶ services/users.py
+
+QOIDA:  services/ hech qachon handlers/ ni import qilmaydi
+        keyboards/ hech qachon bazaga bormaydi
+        core/models.py hech kimni bilmaydi</code></pre>
+    </div>
+    <div class="grid g2">
+      <div class="card bad">
+        <h4><span class="ico">❌</span>Shunday yozmang</h4>
+        <ul class="clean cross">
+          <li>Handler ichida <code>Order.objects.filter(...)</code></li>
+          <li>Servis ichida <code>await message.answer(...)</code></li>
+          <li>Klaviatura funksiyasida bazaga so'rov</li>
+          <li>Matnni handler ichida <code>f"..."</code> bilan yig'ish</li>
+          <li>Bitta <code>handlers.py</code> — 2000 qator</li>
+        </ul>
+      </div>
+      <div class="card ok">
+        <h4><span class="ico">✅</span>Shunday yozing</h4>
+        <ul class="clean check">
+          <li>Handler: tekshir → servisni chaqir → javob ber</li>
+          <li>Servis: <code>dict</code> qaytaradi, Telegram'ni bilmaydi</li>
+          <li>Klaviatura: tayyor ma'lumotni qabul qiladi</li>
+          <li>Barcha matn — <code>texts.py</code> da</li>
+          <li>Har bir rol — o'z papkasida</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Qoidani test bilan qulflaymiz</h3>
+    <p>Bu qoidalar hujjatda emas, <b>testda</b> yashaydi. Kimdir handler ichiga ORM yozsa — CI qizil bo'ladi.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">tests/test_architecture.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">def test_services_do_not_know_about_telegram():
+    assert not offenders(sources("bot", "services"), r"\bimport aiogram|from aiogram\b")
+
+
+def test_handlers_do_not_touch_the_orm_directly():
+    assert not offenders(sources("bot", "handlers"), r"\.objects\.|sync_to_async")
+
+
+def test_keyboards_never_query_the_database():
+    assert not offenders(sources("bot", "keyboards"), r"\.objects\.|sync_to_async")
+
+
+def test_admin_and_courier_routers_come_before_client_routers(dp):
+    order = [r.name for r in dp.sub_routers]
+    assert order.index("errors") == 0
+    first_client = min(i for i, name in enumerate(order) if name.startswith("client"))
+    assert order.index("admin") &lt; first_client
+    assert order.index("courier") &lt; first_client
+    assert order[-1] == "client-menu"      # fallback eng oxirida</code></pre>
+    </div>
+    <div class="note good"><span class="tag">Nega bu qimmatli</span><p>Router tartibi — botdagi eng jimgina buziladigan narsa. Kimdir yangi router'ni noto'g'ri joyga qo'shsa, bot "sababsiz" ishlamay qoladi. Test buni <b>bir soniyada</b> aytadi.</p></div>
+  </div>
+</section>
+
+<!-- ============ 1. BOT API ============ -->
+<section class="slide" data-sec="01 · Bot API">
+  <div class="wrap divider">
+    <div class="num">01</div>
+    <h2>Telegram Bot API</h2>
+    <p class="lead">Bot aslida nima? Kod yozishdan oldin — Telegram bilan qanday gaplashishimizni tushunib olamiz.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="01 · Bot API">
+  <div class="wrap">
+    <span class="eyebrow">Asosiy tushuncha</span>
+    <h2>Bot — bu oddiy HTTP mijoz</h2>
+    <p>Telegram bot hech qanday sehr emas. U <b>HTTPS orqali JSON almashadigan dastur</b>. Siz Telegram serveriga so'rov yuborasiz, u sizga javob qaytaradi.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">Telegram Bot API</span></div>
+<pre><code class="lang-text">https://api.telegram.org/bot&lt;TOKEN&gt;/sendMessage?chat_id=123&amp;text=Salom
+                          └──┬──┘ └──┬───┘  └──────────┬──────────┘
+                          prefiks  metod          parametrlar</code></pre>
+    </div>
+    <div class="grid g2">
+      <div class="card tg"><h4><span class="ico">📤</span>Siz → Telegram</h4><p>Metodlar: <code>sendMessage</code>, <code>sendPhoto</code>, <code>editMessageText</code>, <code>answerCallbackQuery</code>… ~120+ ta metod.</p></div>
+      <div class="card vio"><h4><span class="ico">📥</span>Telegram → Siz</h4><p><code>Update</code> obyektlari: yangi xabar, tugma bosilishi, inline so'rov, to'lov, a'zolik o'zgarishi.</p></div>
+    </div>
+    <div class="note"><span class="tag">Muhim</span><p>Aiogram — shu HTTP so'rovlar ustidagi <b>qulay qatlam</b>. U JSONni Python obyektlariga aylantiradi, tiplar beradi, va update'larni to'g'ri funksiyaga yo'naltiradi. Lekin ostida baribir HTTP.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="01 · Bot API">
+  <div class="wrap">
+    <span class="eyebrow">Update olish</span>
+    <h2>Long polling vs Webhook</h2>
+    <div class="grid g2">
+      <div class="card ok">
+        <h4><span class="ico">🔄</span>Long polling</h4>
+        <p>Bot Telegram'dan <b>o'zi so'rab turadi</b>: <code>getUpdates</code>. Telegram yangi update kelguncha ushlab turadi (30 s gacha).</p>
+        <ul class="clean check">
+          <li>Domen, SSL, ochiq port kerak emas</li>
+          <li>Lokal kompyuterda ham ishlaydi</li>
+          <li>Debug qilish oson</li>
+        </ul>
+        <ul class="clean cross"><li>Bir nechta instansiya bir vaqtda ishlay olmaydi</li><li>Kichik kechikish (latency)</li></ul>
+      </div>
+      <div class="card vio">
+        <h4><span class="ico">🪝</span>Webhook</h4>
+        <p>Telegram <b>o'zi sizning serveringizga</b> POST qiladi. Sizda HTTPS endpoint bo'lishi kerak.</p>
+        <ul class="clean check"><li>Tezroq, resurs kam yeydi</li><li>Yuqori yuklamada yaxshi masshtablanadi</li></ul>
+        <ul class="clean cross"><li>Domen + valid SSL sertifikat</li><li>Lokal test uchun ngrok kabi tunnel</li></ul>
+      </div>
+    </div>
+    <div class="note good"><span class="tag">Tavsiya</span><p>O'rganish va kichik-o'rta botlar uchun — <b>long polling</b>. Kunlik o'n minglab xabar bo'lganda webhook'ga o'tasiz. Kod deyarli o'zgarmaydi, faqat ishga tushirish qismi.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="01 · Bot API">
+  <div class="wrap">
+    <span class="eyebrow">Amaliyot</span>
+    <h2>BotFather: bot yaratamiz</h2>
+    <div class="flow">
+      <div class="step"><b>1</b>@BotFather</div><span class="arr">→</span>
+      <div class="step"><b>2</b>/newbot</div><span class="arr">→</span>
+      <div class="step"><b>3</b>Nom</div><span class="arr">→</span>
+      <div class="step"><b>4</b>username_bot</div><span class="arr">→</span>
+      <div class="step"><b>5</b>TOKEN</div>
+    </div>
+    <h3>Foydali BotFather buyruqlari</h3>
+    <table class="tbl">
+      <tr><th>Buyruq</th><th>Vazifasi</th></tr>
+      <tr><td><code>/setdescription</code></td><td>Bot ochilganda ko'rinadigan tavsif</td></tr>
+      <tr><td><code>/setabouttext</code></td><td>Profildagi qisqa matn</td></tr>
+      <tr><td><code>/setuserpic</code></td><td>Avatar</td></tr>
+      <tr><td><code>/setcommands</code></td><td>Menyudagi buyruqlar ro'yxati (koddan ham qo'yish mumkin)</td></tr>
+      <tr><td><code>/setjoingroups</code></td><td>Guruhga qo'shilishga ruxsat</td></tr>
+      <tr><td><code>/setprivacy</code></td><td>Guruhda barcha xabarlarni ko'rish (privacy mode off)</td></tr>
+      <tr><td><code>/revoke</code></td><td>Tokenni bekor qilib, yangisini olish</td></tr>
+    </table>
+    <div class="note danger"><span class="tag">Xavfsizlik</span><p>Token — bu <b>parol</b>. U bilan kim bo'lsa ham sizning botingizni to'liq boshqara oladi. Hech qachon GitHub'ga, skrinshotga, video darsga tushirmang. Faqat <code>.env</code> faylida saqlang va <code>.gitignore</code> ga qo'shing. Tushib ketsa — darhol <code>/revoke</code>.</p></div>
+  </div>
+</section>
+
+<!-- ============ 2. BIRINCHI BOT ============ -->
+<section class="slide" data-sec="02 · Birinchi bot">
+  <div class="wrap divider">
+    <div class="num">02</div>
+    <h2>Birinchi bot</h2>
+    <p class="lead">O'rnatish, minimal ishlaydigan kod va uning har bir qatorining ma'nosi.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="02 · Birinchi bot">
+  <div class="wrap">
+    <span class="eyebrow">Muhit</span>
+    <h2>O'rnatish</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">terminal</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-bash">python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+
+pip install aiogram python-dotenv
+pip install "aiogram[redis]"      # FSM'ni Redis'da saqlash uchun (ixtiyoriy)
+
+python -c "import aiogram; print(aiogram.__version__)"</code></pre>
+    </div>
+    <div class="note warn"><span class="tag">Diqqat</span><p>Internetda aiogram 2.x bo'yicha juda ko'p eski darslik bor. <b>2.x va 3.x mos kelmaydi</b> — API butunlay o'zgargan. Agar kodda <code>@dp.message_handler</code> yoki <code>executor.start_polling</code> ko'rsangiz — bu 2.x, bizga to'g'ri kelmaydi.</p></div>
+    <h3>Loyihaning minimal skeleti</h3>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">struktura</span></div>
+<pre><code class="lang-text">my_bot/
+├── .env              # BOT_TOKEN=...   (git'ga tushmaydi!)
+├── .gitignore
+├── requirements.txt
+└── main.py</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="02 · Birinchi bot">
+  <div class="wrap">
+    <span class="eyebrow">Hello, world</span>
+    <h2>Eng kichik ishlaydigan bot</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">main.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+from dotenv import load_dotenv
+
+load_dotenv()
+
+dp = Dispatcher()
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer(f"Salom, {message.from_user.full_name}!")
+
+
+@dp.message()
+async def echo(message: Message):
+    await message.answer(message.text or "Matn yubormadingiz")
+
+
+async def main():
+    bot = Bot(token=os.getenv("BOT_TOKEN"))
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+    </div>
+    <p>Ishga tushirish: <code>python main.py</code>. Botga <code>/start</code> yozib ko'ring.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="02 · Birinchi bot">
+  <div class="wrap">
+    <span class="eyebrow">Anatomiya</span>
+    <h2>Har bir qism nima qiladi</h2>
+    <table class="tbl">
+      <tr><th>Element</th><th>Roli</th></tr>
+      <tr><td><code>Bot</code></td><td><b>Chiquvchi</b> yo'nalish. Telegram API metodlarini chaqiradi: <code>send_message</code>, <code>send_photo</code>, <code>edit_message_text</code>. Token shu yerda saqlanadi.</td></tr>
+      <tr><td><code>Dispatcher</code></td><td><b>Kiruvchi</b> yo'nalish. Update'ni oladi, filtrlardan o'tkazadi va mos handler'ga uzatadi. Bu — botning "miyasi".</td></tr>
+      <tr><td><code>@dp.message(...)</code></td><td>Handler'ni ro'yxatdan o'tkazish. Qavs ichidagi — <b>filtr</b>: qaysi xabarlar shu funksiyaga tushishi.</td></tr>
+      <tr><td><code>async def</code></td><td>Aiogram 3 to'liq asinxron. Handler'lar <b>doim</b> <code>async</code> bo'ladi, ichida <code>await</code> ishlatiladi.</td></tr>
+      <tr><td><code>message.answer()</code></td><td>Qisqa yozuv: xabar kelgan chatga javob yuboradi. To'liq shakli — <code>bot.send_message(message.chat.id, ...)</code>.</td></tr>
+      <tr><td><code>start_polling</code></td><td>Cheksiz sikl: <code>getUpdates</code> → dispatcher → handler. Ctrl+C bosilguncha ishlaydi.</td></tr>
+    </table>
+    <div class="note danger"><span class="tag">Tartib muhim</span><p>Yuqoridagi kodda <code>echo</code> handler'i <b>oxirida</b> turibdi. Agar uni <code>start</code> dan oldin qo'ysangiz, u barcha xabarlarni yutib yuboradi va <code>/start</code> hech qachon ishlamaydi. <b>Aiogram birinchi mos kelgan handler'da to'xtaydi.</b></p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="02 · Birinchi bot">
+  <div class="wrap">
+    <span class="eyebrow">Sozlash</span>
+    <h2>Bot'ni to'g'ri sozlash</h2>
+    <p>Har bir xabarda <code>parse_mode="HTML"</code> yozib o'tirmaslik uchun — standart sozlamalarni bir joyda beramiz.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">loader.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram import Bot, Dispatcher
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
+from aiogram.fsm.storage.memory import MemoryStorage
+
+bot = Bot(
+    token=BOT_TOKEN,
+    default=DefaultBotProperties(
+        parse_mode=ParseMode.HTML,          # barcha xabarlar HTML
+        link_preview_is_disabled=True,      # havola oldi ko'rinishi o'chiq
+        protect_content=False,              # nusxalash/forward taqiqi
+    ),
+)
+
+dp = Dispatcher(storage=MemoryStorage())</code></pre>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h4><span class="ico">💾</span>MemoryStorage</h4><p>FSM holati <b>operativ xotirada</b>. Bot qayta ishga tushsa — yo'qoladi. Ishlab chiqish uchun ideal.</p></div>
+      <div class="card"><h4><span class="ico">🧊</span>RedisStorage</h4><p>Holat Redis'da. Restart'dan keyin ham saqlanadi, bir nechta jarayon bo'lishi mumkin. Production uchun.</p></div>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">redis storage</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram.fsm.storage.redis import RedisStorage
+
+storage = RedisStorage.from_url("redis://localhost:6379/0")
+dp = Dispatcher(storage=storage)</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. ROUTER ============ -->
+<section class="slide" data-sec="03 · Router">
+  <div class="wrap divider">
+    <div class="num">03</div>
+    <h2>Router va handlerlar</h2>
+    <p class="lead">Bitta faylda 3000 qator kod yozmaslikning yo'li. Aiogram 3 ning eng kuchli arxitektura g'oyasi.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="03 · Router">
+  <div class="wrap">
+    <span class="eyebrow">Muammo va yechim</span>
+    <h2>Router nima uchun kerak?</h2>
+    <p>Bot o'sgan sari <code>main.py</code> o'nlab handler bilan to'ladi. <b>Router</b> — bu handler'lar to'plamini alohida modulga chiqarish va ularni Dispatcher'ga ulash imkoni.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">handlers/user.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram import Router
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+
+router = Router(name="user")          # nom — loglarda ko'rinadi
+
+
+@router.message(CommandStart())
+async def start(message: Message):
+    await message.answer("Salom!")</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">main.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram import Dispatcher
+from handlers import admin, user
+
+dp = Dispatcher()
+dp.include_router(admin.router)   # avval tor (rolga bog'liq)
+dp.include_router(user.router)    # keyin keng (hamma uchun)</code></pre>
+    </div>
+    <div class="note danger"><span class="tag">Oltin qoida</span><p><b>Tordan kengga.</b> Update yuqoridan pastga tekshiriladi va birinchi mos kelganida to'xtaydi. Admin router'i user router'idan oldin turishi kerak, aks holda admin buyruqlari user handler'iga tushib ketadi.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="03 · Router">
+  <div class="wrap">
+    <span class="eyebrow">Kuchli imkoniyat</span>
+    <h2>Router darajasidagi filtr</h2>
+    <p>Har bir handler'ga alohida <code>IsAdmin()</code> yozish o'rniga — butun router'ga bir marta filtr qo'yish mumkin. Bu <b>xavfsizlikni bitta joyga jamlaydi</b>.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">handlers/admin.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">router = Router(name="admin")
+
+router.message.filter(IsAdmin())          # barcha message handler'lar uchun
+router.callback_query.filter(IsAdmin())   # barcha callback handler'lar uchun
+
+
+@router.message(Command("stats"))
+async def stats(message: Message):
+    # bu yerga faqat admin yeta oladi — qo'shimcha tekshiruv shart emas
+    await message.answer("📊 Statistika…")</code></pre>
+    </div>
+    <div class="note good"><span class="tag">Bizning loyihada</span><p>Aynan shu usul ishlatilgan: <code>bot/handlers/admin/panel.py</code> va <code>courier/panel.py</code> router darajasida qulflangan. Testlarda buni tekshiramiz: oddiy mijoz admin callback'ini yuborsa — buyurtma holati <b>o'zgarmaydi</b>.</p></div>
+    <h3>Handler qanday turlarga yoziladi</h3>
+    <div class="pill-row">
+      <span class="pill">router.message</span><span class="pill">router.callback_query</span>
+      <span class="pill">router.edited_message</span><span class="pill">router.inline_query</span>
+      <span class="pill v">router.chat_member</span><span class="pill v">router.my_chat_member</span>
+      <span class="pill a">router.pre_checkout_query</span><span class="pill a">router.poll_answer</span>
+      <span class="pill g">router.errors</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. FILTRLAR ============ -->
+<section class="slide" data-sec="04 · Filtrlar">
+  <div class="wrap divider">
+    <div class="num">04</div>
+    <h2>Filtrlar va magic filter</h2>
+    <p class="lead">Qaysi xabar qaysi funksiyaga tushishini aniq boshqarish. Aiogram 3 ning eng ko'p ishlatiladigan qismi.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="04 · Filtrlar">
+  <div class="wrap">
+    <span class="eyebrow">Tayyor filtrlar</span>
+    <h2>Built-in filtrlar</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">filters</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram.filters import (
+    Command, CommandStart, CommandObject,
+    StateFilter, or_f, and_f, invert_f,
+)
+
+@router.message(CommandStart())                      # /start
+@router.message(Command("help", "yordam"))           # /help yoki /yordam
+@router.message(Command("ban", prefix="!/"))         # !ban va /ban
+@router.message(StateFilter(None))                   # FSM holati yo'q paytda
+@router.message(StateFilter(Checkout.phone))         # aniq holatda
+@router.message(or_f(Command("a"), Command("b")))    # YOKI
+@router.message(and_f(IsAdmin(), Command("x")))      # VA
+
+
+# Buyruq argumentlari: /ban 12345 spam
+@router.message(Command("ban"))
+async def ban(message: Message, command: CommandObject):
+    if not command.args:
+        return await message.answer("Foydalanish: /ban &lt;id&gt; &lt;sabab&gt;")
+    user_id, _, reason = command.args.partition(" ")
+    await message.answer(f"{user_id} bloklandi. Sabab: {reason or '—'}")</code></pre>
+    </div>
+    <div class="note"><span class="tag">Eslatma</span><p><code>StateFilter(None)</code> — juda muhim. Usiz FSM ichidagi foydalanuvchi tugma bosganda ikkita handler bir-biriga xalaqit beradi. Bizning loyihada barcha "asosiy menyu" handler'lariga shu filtr qo'yilgan.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="04 · Filtrlar">
+  <div class="wrap">
+    <span class="eyebrow">Magic Filter</span>
+    <h2><code>F</code> — sehrli filtr</h2>
+    <p><code>F</code> (magic-filter kutubxonasi) update obyektining istalgan maydonini <b>deklarativ</b> tekshirish imkonini beradi. <code>F.text</code> — "xabarda <code>text</code> maydoni bor va bo'sh emas" degani.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">magic filter</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram import F
+
+@router.message(F.text)                      # har qanday matn
+@router.message(F.text == "🧺 Savat")        # aniq matn (tugma!)
+@router.message(F.text.startswith("🧺"))     # boshlanishi
+@router.message(F.text.lower().contains("salom"))
+@router.message(F.text.regexp(r"^\+998\d{9}$"))
+@router.message(F.text.in_({"ha", "yo'q"}))  # to'plamda bormi
+
+@router.message(F.photo)                     # rasm
+@router.message(F.document)                  # fayl
+@router.message(F.location)                  # lokatsiya
+@router.message(F.contact)                   # kontakt
+@router.message(F.voice | F.video_note)      # YOKI
+
+@router.message(F.chat.type == "private")            # ichma-ich maydon
+@router.message(F.from_user.id == 123456789)
+@router.message(F.document.mime_type == "application/pdf")
+@router.message(~F.text.startswith("/"))             # INKOR
+
+@router.message(F.text.func(lambda t: len(t) &gt; 100)) # o'z shartingiz</code></pre>
+    </div>
+    <div class="note good"><span class="tag">Nega kuchli</span><p><code>F</code> ifodasi — bu <b>lazy</b> obyekt. U handler ro'yxatga olinganda emas, har bir update kelganda hisoblanadi. Natijada filtrlar tez va yozilishi qisqa.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="04 · Filtrlar">
+  <div class="wrap">
+    <span class="eyebrow">Kengaytirish</span>
+    <h2>O'z filtringizni yozish</h2>
+    <p>Filtr <code>False</code> qaytarsa — handler ishlamaydi. <b>Dict</b> qaytarsa — uning kalitlari handler'ga argument bo'lib uzatiladi. Bu juda qulay usul.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/filters/role.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram.filters import Filter
+from aiogram.types import TelegramObject
+
+from core.models import Role, TgUser
+
+
+class RoleFilter(Filter):
+    def __init__(self, *roles: str):
+        self.roles = set(roles)
+
+    async def __call__(self, event: TelegramObject, user: TgUser | None = None) -&gt; bool:
+        # `user` middleware tomonidan solingan — quyida ko'ramiz
+        return bool(user) and user.role in self.roles
+
+
+class IsAdmin(RoleFilter):
+    def __init__(self):
+        super().__init__(Role.ADMIN)
+
+
+class IsCourier(RoleFilter):
+    """Adminlar kuryer bo'limidan ham foydalana oladi."""
+    def __init__(self):
+        super().__init__(Role.COURIER, Role.ADMIN)</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">dict qaytaradigan filtr</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">class HasProductId(Filter):
+    async def __call__(self, message: Message) -&gt; bool | dict:
+        parts = (message.text or "").split()
+        if len(parts) == 2 and parts[1].isdigit():
+            return {"product_id": int(parts[1])}   # handler argumenti bo'ladi
+        return False
+
+
+@router.message(Command("product"), HasProductId())
+async def show(message: Message, product_id: int):   # ← avtomatik keldi
+    ...</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. XABARLAR ============ -->
+<section class="slide" data-sec="05 · Xabarlar">
+  <div class="wrap divider">
+    <div class="num">05</div>
+    <h2>Xabarlar va formatlash</h2>
+    <p class="lead">Javob berishning barcha yo'llari, HTML formatlash va media bilan ishlash.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="05 · Xabarlar">
+  <div class="wrap">
+    <span class="eyebrow">Javob berish</span>
+    <h2>answer, reply, send</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">javob usullari</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">await message.answer("Yangi xabar")                  # shu chatga yuboradi
+await message.reply("Sitata bilan")                  # xabarga javob qilib
+await message.answer_photo(photo, caption="Izoh")
+await message.answer_location(latitude=41.31, longitude=69.27)
+await message.answer_contact(phone_number="+998901112233", first_name="Ali")
+await message.answer_dice(emoji="🎲")
+
+await message.edit_text("O'zgartirilgan matn")       # o'z xabarini tahrirlash
+await message.delete()                               # o'chirish (48 soatgacha)
+
+# Boshqa foydalanuvchiga yuborish — bot obyekti orqali
+await bot.send_message(chat_id=123456789, text="Salom")
+await bot.send_location(chat_id, latitude=41.31, longitude=69.27)</code></pre>
+    </div>
+    <h3>Handler'da <code>bot</code> qayerdan keladi?</h3>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">dependency injection</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram import Bot
+
+@router.message(Command("notify"))
+async def notify(message: Message, bot: Bot):     # ← nomi bo'yicha o'zi keladi
+    await bot.send_message(ADMIN_ID, "Yangi murojaat!")</code></pre>
+    </div>
+    <p class="dim">Aiogram handler argumentlarini <b>nomi bo'yicha</b> to'ldiradi: <code>bot</code>, <code>state</code>, <code>callback_data</code>, va middleware qo'shgan har qanday kalit.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="05 · Xabarlar">
+  <div class="wrap">
+    <span class="eyebrow">Formatlash</span>
+    <h2>HTML va maxsus belgilar</h2>
+    <div class="grid g2">
+      <div class="card tg">
+        <h4><span class="ico">🏷</span>Qo'llab-quvvatlanadigan teglar</h4>
+        <div class="code" style="margin:8px 0 0">
+<pre><code class="lang-html">&lt;b&gt;qalin&lt;/b&gt;  &lt;i&gt;kursiv&lt;/i&gt;
+&lt;u&gt;tagchiziq&lt;/u&gt;  &lt;s&gt;o'chirilgan&lt;/s&gt;
+&lt;code&gt;bir qator kod&lt;/code&gt;
+&lt;pre&gt;kod bloki&lt;/pre&gt;
+&lt;a href="https://t.me"&gt;havola&lt;/a&gt;
+&lt;a href="tg://user?id=123"&gt;mention&lt;/a&gt;
+&lt;tg-spoiler&gt;yashirin&lt;/tg-spoiler&gt;
+&lt;blockquote&gt;iqtibos&lt;/blockquote&gt;</code></pre>
+        </div>
+      </div>
+      <div class="card bad">
+        <h4><span class="ico">⚠️</span>Eng ko'p uchraydigan xato</h4>
+        <p>Foydalanuvchi ismida <code>&lt;</code> yoki <code>&amp;</code> bo'lsa — xabar <b>yuborilmaydi</b>, <code>TelegramBadRequest</code> chiqadi.</p>
+        <div class="code" style="margin:8px 0 0">
+<pre><code class="lang-python">from aiogram.utils.markdown import hbold
+from html import escape
+
+name = message.from_user.full_name
+await message.answer(f"Salom, {escape(name)}!")
+# yoki
+await message.answer(f"Salom, {hbold(name)}!")</code></pre>
+        </div>
+      </div>
+    </div>
+    <div class="note warn"><span class="tag">Limitlar</span><p>Xabar matni — <b>4096 belgi</b>, caption — <b>1024 belgi</b>. Uzun matnni bo'lib yuborish kerak, aks holda xato. Inline tugma matni ham cheklangan — uzun mahsulot nomlarini <code>[:20]</code> qilib qisqartiring.</p></div>
+  </div>
+</section>
+
+<!-- ============ 6. KLAVIATURALAR ============ -->
+<section class="slide" data-sec="06 · Klaviaturalar">
+  <div class="wrap divider">
+    <div class="num">06</div>
+    <h2>Klaviaturalar</h2>
+    <p class="lead">Foydalanuvchi matn yozmasin — tugma bossin. Botning UX'i shu yerda hal bo'ladi.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="06 · Klaviaturalar">
+  <div class="wrap">
+    <span class="eyebrow">Ikki tur</span>
+    <h2>Reply vs Inline</h2>
+    <div class="grid g2">
+      <div class="card ok">
+        <h4><span class="ico">⌨️</span>ReplyKeyboard</h4>
+        <p>Klaviatura o'rnida chiqadi. Bosilganda — <b>oddiy matnli xabar</b> yuboradi.</p>
+        <ul class="clean check">
+          <li>Doimiy asosiy menyu uchun</li>
+          <li>Telefon raqam / lokatsiya so'rash</li>
+          <li>Handler: <code>F.text == "🧺 Savat"</code></li>
+        </ul>
+      </div>
+      <div class="card vio">
+        <h4><span class="ico">🔘</span>InlineKeyboard</h4>
+        <p>Xabarning <b>ostiga</b> yopishadi. Bosilganda — <code>CallbackQuery</code> keladi, chat toza qoladi.</p>
+        <ul class="clean check">
+          <li>Katalog, savat, pagination</li>
+          <li>Tasdiqlash / bekor qilish</li>
+          <li>Xabarni <b>joyida</b> yangilash mumkin</li>
+        </ul>
+      </div>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">reply keyboard</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram.types import KeyboardButton
+from aiogram.utils.keyboard import ReplyKeyboardBuilder
+
+kb = ReplyKeyboardBuilder()
+kb.row(KeyboardButton(text="🍽 Menyu"), KeyboardButton(text="🧺 Savat"))
+kb.row(KeyboardButton(text="📦 Buyurtmalarim"))
+kb.row(KeyboardButton(text="📱 Raqamni yuborish", request_contact=True))
+kb.row(KeyboardButton(text="📍 Lokatsiya yuborish", request_location=True))
+
+markup = kb.as_markup(
+    resize_keyboard=True,                      # tugmalar ixcham bo'ladi
+    one_time_keyboard=False,                   # bosilgach yopilsinmi
+    input_field_placeholder="Bo'limni tanlang…",
+)
+await message.answer("Menyu:", reply_markup=markup)
+
+# Klaviaturani olib tashlash
+from aiogram.types import ReplyKeyboardRemove
+await message.answer("Tayyor", reply_markup=ReplyKeyboardRemove())</code></pre>
+    </div>
+    <div class="note danger"><span class="tag">Real hayotiy tuzoq — buni hech qaysi darslik aytmaydi</span>
+      <p><code>request_location=True</code> tugmasi <b>faqat telefondagi Telegramda</b> ishlaydi.
+      Kompyuter (Desktop) va brauzer versiyasida u <b>umuman hech nima qilmaydi</b> — foydalanuvchi
+      bosadi, hech nima bo'lmaydi, va u "bot buzuq" deb o'ylaydi.</p>
+      <p>Shuning uchun lokatsiya so'ralganda <b>doim matnli muqobil</b> bering va buni
+      foydalanuvchiga <b>oldindan ayting</b>. <code>request_contact</code> da bunday muammo yo'q —
+      u hamma joyda ishlaydi.</p>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">to'g'ri yechim</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">CHECKOUT_LOCATION = (
+    "📍 &lt;b&gt;Manzilni yuboring&lt;/b&gt;\n\n"
+    "&lt;b&gt;1-usul.&lt;/b&gt; Pastdagi «📍 Lokatsiya yuborish» tugmasi — eng aniq usul.\n"
+    "&lt;i&gt;Faqat telefondagi Telegramda ishlaydi.&lt;/i&gt;\n\n"
+    "&lt;b&gt;2-usul.&lt;/b&gt; Manzilni matn bilan yozing:\n"
+    "&lt;code&gt;Chilonzor 9-kvartal, 42-uy&lt;/code&gt;"
+)
+
+
+@router.message(Checkout.location, F.location)      # xaritadan pin
+async def location_pin(message: Message, state: FSMContext): ...
+
+@router.message(Checkout.location, F.venue)         # joy (venue) xabari
+async def location_venue(message: Message, state: FSMContext): ...
+
+@router.message(Checkout.location, F.text)          # matnli manzil
+async def location_text(message: Message, state: FSMContext):
+    address = (message.text or "").strip()
+
+    if address == rkb.BTN_SHARE_LOCATION:
+        # Desktop tugmani matn qilib yuborishi mumkin — manzil deb qabul qilmaymiz
+        return await message.answer(texts.CHECKOUT_LOCATION_BUTTON_FAILED)
+    if rkb.is_button_label(address) or address.startswith("/"):
+        return await message.answer(texts.CHECKOUT_LOCATION_INVALID)
+    if len(address) &lt; 5:
+        return await message.answer(texts.CHECKOUT_LOCATION_INVALID)
+
+    await state.update_data(address=address[:255], latitude=None, longitude=None)
+    await _ask_comment(message, state)
+
+@router.message(Checkout.location)                  # rasm, stiker, ovoz…
+async def location_invalid(message: Message):
+    await message.answer(texts.CHECKOUT_LOCATION_INVALID)</code></pre>
+    </div>
+    <div class="note"><span class="tag">Umumiy qoida</span><p>FSM ichida <b>tugma yorlig'i matn sifatida kelib qolishi</b>ni doim hisobga oling.
+    Bizda <code>rkb.is_button_label()</code> funksiyasi barcha yorliqlarni bir joyda saqlaydi —
+    shunda "🍽 Menyu" hech qachon manzil yoki ism bo'lib bazaga tushmaydi.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="06 · Klaviaturalar">
+  <div class="wrap">
+    <span class="eyebrow">Builder</span>
+    <h2>Inline klaviatura va <code>adjust</code></h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">inline builder</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram.utils.keyboard import InlineKeyboardBuilder
+
+kb = InlineKeyboardBuilder()
+for category in categories:
+    kb.button(text=category.name, callback_data=f"cat:{category.id}")
+
+kb.adjust(2)          # qatoriga 2 tadan
+# kb.adjust(1, 2, 3)  # 1-qator 1 ta, 2-qator 2 ta, qolganlari 3 tadan
+
+kb.row(InlineKeyboardButton(text="🧺 Savat", callback_data="cart"))
+
+await message.answer("Kategoriyalar:", reply_markup=kb.as_markup())</code></pre>
+    </div>
+    <h3>Boshqa tugma turlari</h3>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">special buttons</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">kb.button(text="🌐 Saytimiz", url="https://example.uz")
+kb.button(text="📞 Qo'ng'iroq", url="tel:+998901112233")
+kb.button(text="🔍 Kanalda izlash", switch_inline_query="qidiruv")
+kb.button(text="🎮 O'yin", web_app=WebAppInfo(url="https://app.example.uz"))</code></pre>
+    </div>
+    <div class="note"><span class="tag">Amaliy maslahat</span><p>Klaviaturalarni <b>alohida modulga</b> chiqaring (<code>bot/keyboards/inline.py</code>). Handler'da faqat <code>ikb.cart(items)</code> chaqiriladi — kod toza bo'ladi va dizaynni bir joydan o'zgartirasiz.</p></div>
+  </div>
+</section>
+
+<!-- ============ 7. CALLBACK ============ -->
+<section class="slide" data-sec="07 · Callback">
+  <div class="wrap divider">
+    <div class="num">07</div>
+    <h2>Callback query</h2>
+    <p class="lead">Inline tugma bosilganda nima bo'ladi va ma'lumotni qanday xavfsiz uzatamiz.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="07 · Callback">
+  <div class="wrap">
+    <span class="eyebrow">Asos</span>
+    <h2>CallbackQuery bilan ishlash</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">callback handler</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram.types import CallbackQuery
+
+@router.callback_query(F.data == "cart")
+async def open_cart(call: CallbackQuery):
+    await call.message.edit_text("🧺 Savatingiz…")   # xabarni joyida yangilash
+    await call.answer()                              # ← MAJBURIY!</code></pre>
+    </div>
+    <div class="note danger"><span class="tag">Eng ko'p unutiladigan narsa</span><p><code>await call.answer()</code> — bu Telegram'ga "so'rovni qabul qildim" deyish. <b>Chaqirmasangiz</b>, foydalanuvchi tugmada aylanuvchi soatni ~30 soniya ko'radi va bot "qotgan"dek tuyuladi.</p></div>
+    <h3><code>call.answer()</code> ning turlari</h3>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">answer variantlari</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">await call.answer()                                  # jimgina yopish
+await call.answer("✅ Savatga qo'shildi")            # yuqorida toast
+await call.answer("⚠️ Xatolik!", show_alert=True)    # modal oyna (OK tugmali)
+await call.answer(url="https://t.me/bot?start=x")    # havolani ochish</code></pre>
+    </div>
+    <table class="tbl">
+      <tr><th>Xususiyat</th><th>Ma'nosi</th></tr>
+      <tr><td><code>call.data</code></td><td>Tugmadagi satr — <b>maksimum 64 bayt</b></td></tr>
+      <tr><td><code>call.message</code></td><td>Tugma yopishgan xabar. Eski (48 soatdan oshgan) bo'lsa <code>None</code> bo'lishi mumkin</td></tr>
+      <tr><td><code>call.from_user</code></td><td>Tugmani <b>kim</b> bosgani — ruxsatni shu bo'yicha tekshiring</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="07 · Callback">
+  <div class="wrap">
+    <span class="eyebrow">Professional yondashuv</span>
+    <h2><code>CallbackData</code> factory</h2>
+    <p><code>f"prod:add:{id}:{qty}"</code> qo'lda yig'ish — xatoga yo'l ochadi: tipni unutasiz, tartibni chalkashtirasiz, 64 baytdan oshib ketasiz. Factory buni <b>tipli va tekshiriladigan</b> qiladi.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/callbacks.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram.filters.callback_data import CallbackData
+
+
+class ProductCB(CallbackData, prefix="prod"):
+    action: str            # open | add | inc | dec
+    product_id: int = 0
+    category_id: int = 0
+    qty: int = 1
+    page: int = 0
+
+
+# Yig'ish → "prod:add:12:3:2:0"
+data = ProductCB(action="add", product_id=12, category_id=3, qty=2).pack()
+kb.button(text="🛒 Savatga", callback_data=data)</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">handler</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">@router.callback_query(ProductCB.filter(F.action == "add"))
+async def add_to_cart(call: CallbackQuery, callback_data: ProductCB):
+    #  ↑ pydantic tekshirib, tiplab berdi
+    product = await catalog.get_product(callback_data.product_id)
+    if not product:
+        return await call.answer("Bu mahsulot endi yo'q", show_alert=True)
+
+    qty = await cart.add(call.from_user.id, product.pk, callback_data.qty)
+    await call.answer(f"✅ Savatda {qty} ta")</code></pre>
+    </div>
+    <div class="note good"><span class="tag">Yutuq</span><p>Endi <code>callback_data.qty</code> — bu <b>int</b>, satr emas. Noto'g'ri formatdagi callback handler'ga umuman yetib bormaydi. Testda ham <code>.pack()</code> ishlatib real tugma bosishni simulyatsiya qilamiz.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="07 · Callback">
+  <div class="wrap">
+    <span class="eyebrow">Amaliy naqsh</span>
+    <h2>Pagination — sahifalash</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/keyboards/inline.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">PAGE_SIZE = 6
+
+def products(items, category_id: int, page: int = 0):
+    kb = InlineKeyboardBuilder()
+    start = page * PAGE_SIZE
+    for product in items[start:start + PAGE_SIZE]:
+        kb.button(
+            text=f"{product.name} — {money(product.price)}",
+            callback_data=ProductCB(action="open", product_id=product.pk,
+                                    category_id=category_id, page=page),
+        )
+    kb.adjust(1)
+
+    total_pages = max(1, (len(items) + PAGE_SIZE - 1) // PAGE_SIZE)
+    if total_pages &gt; 1:
+        nav = InlineKeyboardBuilder()
+        if page &gt; 0:
+            nav.button(text="◀️", callback_data=CategoryCB(
+                action="open", category_id=category_id, page=page - 1))
+        nav.button(text=f"{page + 1}/{total_pages}", callback_data=MenuCB(action="noop"))
+        if page &lt; total_pages - 1:
+            nav.button(text="▶️", callback_data=CategoryCB(
+                action="open", category_id=category_id, page=page + 1))
+        nav.adjust(3)
+        kb.attach(nav)          # ← builder'ni builder'ga ulash
+
+    return kb.as_markup()</code></pre>
+    </div>
+    <div class="note"><span class="tag">Kichik nozik joy</span><p>"1/3" ko'rsatkichi ham tugma — u bosilganda hech nima bo'lmasligi kerak. Shuning uchun <code>MenuCB(action="noop")</code> va unga bo'sh handler yozamiz: <code>await call.answer()</code>. Aks holda foydalanuvchi soatni ko'radi.</p></div>
+  </div>
+</section>
+
+<!-- ============ 8. FSM ============ -->
+<section class="slide" data-sec="08 · FSM">
+  <div class="wrap divider">
+    <div class="num">08</div>
+    <h2>FSM — holatlar mashinasi</h2>
+    <p class="lead">"Ismingizni kiriting" → "Telefon?" → "Manzil?" — ko'p qadamli dialoglarni boshqarish.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="08 · FSM">
+  <div class="wrap">
+    <span class="eyebrow">Muammo</span>
+    <h2>Nega FSM kerak?</h2>
+    <p>Bot foydalanuvchidan ketma-ket 4 ta ma'lumot so'rashi kerak. Lekin har bir xabar — <b>alohida, mustaqil update</b>. Bot "hozir qaysi savoldamiz" ni qayerdadir eslab qolishi kerak. Aynan shu — <b>state</b>.</p>
+    <div class="flow">
+      <div class="step"><b>state</b>Checkout.phone</div><span class="arr">→</span>
+      <div class="step"><b>state</b>Checkout.location</div><span class="arr">→</span>
+      <div class="step"><b>state</b>Checkout.comment</div><span class="arr">→</span>
+      <div class="step"><b>state</b>Checkout.payment</div><span class="arr">→</span>
+      <div class="step"><b>state</b>Checkout.confirm</div>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/states/user.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram.fsm.state import State, StatesGroup
+
+
+class Checkout(StatesGroup):
+    phone = State()
+    location = State()
+    comment = State()
+    payment = State()
+    confirm = State()</code></pre>
+    </div>
+    <div class="note"><span class="tag">Holat qayerda saqlanadi?</span><p>Kalit — <code>(bot_id, chat_id, user_id)</code> uchligi. Ya'ni har bir foydalanuvchining har bir chatdagi holati alohida. <code>MemoryStorage</code> da — dict, <code>RedisStorage</code> da — Redis kaliti.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="08 · FSM">
+  <div class="wrap">
+    <span class="eyebrow">FSMContext</span>
+    <h2>Holat va ma'lumot bilan ishlash</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">FSMContext API</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram.fsm.context import FSMContext
+
+async def handler(message: Message, state: FSMContext):
+    await state.set_state(Checkout.phone)     # holatga o'tish
+    current = await state.get_state()         # "Checkout:phone" yoki None
+
+    await state.update_data(phone="+998901112233")   # qo'shish/yangilash
+    await state.set_data({"phone": "..."})           # to'liq almashtirish
+    data = await state.get_data()                    # dict qaytaradi
+    phone = data.get("phone")
+
+    await state.clear()      # holat + ma'lumot tozalanadi
+    await state.set_state(None)   # faqat holat tozalanadi, data qoladi</code></pre>
+    </div>
+    <div class="note warn"><span class="tag">Muhim</span><p><code>state.get_data()</code> — bu <b>vaqtinchalik</b> xotira, ma'lumotlar bazasi emas. U yerga faqat oqim davomida kerak bo'ladigan kichik narsalarni soling. Buyurtma yaratilgach — <code>state.clear()</code> qiling, aks holda keyingi safar eski ma'lumot chiqadi.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="08 · FSM">
+  <div class="wrap">
+    <span class="eyebrow">Real kod</span>
+    <h2>Checkout oqimi — loyihamizdan</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/handlers/client/checkout.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">@router.callback_query(CartCB.filter(F.action == "checkout"))
+async def start_checkout(call: CallbackQuery, state: FSMContext, user: TgUser):
+    is_open, closed_message = await catalog.shop_is_open()
+    if not is_open:
+        return await call.answer(closed_message, show_alert=True)
+
+    snap = await cart.snapshot(user.telegram_id)
+    if not snap["items"]:
+        return await call.answer(texts.CART_EMPTY, show_alert=True)
+
+    cfg = snap["settings"]
+    if snap["items_total"] &lt; cfg.min_order_amount:      # minimal summa
+        need = cfg.min_order_amount - snap["items_total"]
+        await call.message.answer(texts.CART_MIN_ORDER.format(need=money(need)))
+        return await call.answer()
+
+    await state.set_state(Checkout.phone)
+    await state.update_data(phone=user.phone)
+    await edit(call, texts.CHECKOUT_PHONE.format(phone=user.phone),
+               ikb.confirm_phone(user.phone))
+    await call.answer()
+
+
+# --- lokatsiya qadami: pin ham, matn ham qabul qilinadi
+@router.message(Checkout.location, F.location)
+async def location_pin(message: Message, state: FSMContext):
+    await state.update_data(latitude=message.location.latitude,
+                            longitude=message.location.longitude, address="")
+    await _ask_comment(message, state)
+
+
+@router.message(Checkout.location, F.text)
+async def location_text(message: Message, state: FSMContext):
+    address = (message.text or "").strip()
+    if len(address) &lt; 5:
+        return await message.answer(texts.CHECKOUT_LOCATION_INVALID)
+    await state.update_data(address=address[:255], latitude=None, longitude=None)
+    await _ask_comment(message, state)
+
+
+@router.message(Checkout.location)          # ← rasm, stiker va h.k.
+async def location_invalid(message: Message):
+    await message.answer(texts.CHECKOUT_LOCATION_INVALID)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="08 · FSM">
+  <div class="wrap">
+    <span class="eyebrow">Muhim naqsh</span>
+    <h2>Oqimdan chiqish yo'li doim bo'lsin</h2>
+    <p>Foydalanuvchi FSM ichida "qamalib" qolmasligi kerak. <code>/cancel</code> — global va <b>eng yuqorida</b> turishi shart.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/handlers/common.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">@router.message(Command("cancel"))
+@router.message(F.text == "❌ Bekor qilish")
+async def cmd_cancel(message: Message, state: FSMContext, user: TgUser):
+    current = await state.get_state()
+    await state.clear()
+    if current is None:
+        return await show_main_menu(message, user)
+    await message.answer(texts.CANCELLED, reply_markup=rkb.remove)
+    await show_main_menu(message, user)</code></pre>
+    </div>
+    <div class="grid g2">
+      <div class="card ok"><h4><span class="ico">✅</span>To'g'ri</h4><p><code>common</code> router'i <b>eng birinchi</b> ulanadi → <code>/cancel</code> har qanday holatda ishlaydi.</p></div>
+      <div class="card bad"><h4><span class="ico">❌</span>Xato</h4><p>Cancel handler'i FSM handler'laridan keyin → foydalanuvchi "Manzilni yuboring" bosqichida abadiy qoladi.</p></div>
+    </div>
+    <div class="task">
+      <h4>🎯 Mashq</h4>
+      <p>Ro'yxatdan o'tish oqimini yozing: <b>ism → telefon → tug'ilgan sana</b>. Shartlar: telefon <code>+998XXXXXXXXX</code> formatida bo'lsin, sana <code>DD.MM.YYYY</code> ko'rinishida va kelajakda bo'lmasin. Har bir qadamda "⬅️ Orqaga" tugmasi ishlasin.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. MIDDLEWARE ============ -->
+<section class="slide" data-sec="09 · Middleware">
+  <div class="wrap divider">
+    <div class="num">09</div>
+    <h2>Middleware va DI</h2>
+    <p class="lead">Har bir handler'da takrorlanadigan kodni bir marta yozib, hammasiga qo'llash.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="09 · Middleware">
+  <div class="wrap">
+    <span class="eyebrow">Tushuncha</span>
+    <h2>Middleware — update yo'lidagi qatlam</h2>
+    <div class="flow">
+      <div class="step"><b>1</b>Telegram Update</div><span class="arr">→</span>
+      <div class="step"><b>2</b>Outer MW</div><span class="arr">→</span>
+      <div class="step"><b>3</b>Filtrlar</div><span class="arr">→</span>
+      <div class="step"><b>4</b>Inner MW</div><span class="arr">→</span>
+      <div class="step"><b>5</b>Handler</div>
+    </div>
+    <table class="tbl">
+      <tr><th>Tur</th><th>Qachon ishlaydi</th><th>Nima uchun</th></tr>
+      <tr><td><code>outer_middleware</code></td><td>Filtrlardan <b>oldin</b>, har bir update uchun</td><td>Throttling, bloklangan foydalanuvchi, foydalanuvchini bazadan olish</td></tr>
+      <tr><td><code>middleware</code> (inner)</td><td>Filtrlardan <b>keyin</b>, faqat mos handler bo'lsa</td><td>Logging, tranzaksiya, statistika</td></tr>
+    </table>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">skelet</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiogram import BaseMiddleware
+from aiogram.types import TelegramObject
+
+
+class MyMiddleware(BaseMiddleware):
+    async def __call__(self, handler, event: TelegramObject, data: dict):
+        # --- handler'dan OLDIN
+        data["something"] = "handler argumenti bo'ladi"
+
+        result = await handler(event, data)     # keyingi qatlamga uzatish
+
+        # --- handler'dan KEYIN
+        return result
+        # `return None` qilsangiz — handler umuman chaqirilmaydi</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="09 · Middleware">
+  <div class="wrap">
+    <span class="eyebrow">Real misol</span>
+    <h2>Auth middleware — loyihamizdan</h2>
+    <p>Bu middleware har bir handler'ga tayyor <code>TgUser</code> obyektini beradi. Endi hech qaysi handler'da "foydalanuvchini bazadan top" kodi takrorlanmaydi.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/middlewares/auth.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">class AuthMiddleware(BaseMiddleware):
+    async def __call__(self, handler, event: TelegramObject, data: dict):
+        tg_user = data.get("event_from_user")
+        if tg_user is None or tg_user.is_bot:
+            return await handler(event, data)
+
+        user, created = await user_service.get_or_create_user(
+            telegram_id=tg_user.id,
+            full_name=tg_user.full_name,
+            username=tg_user.username or "",
+        )
+        if created:
+            logger.info("New user registered: %s", tg_user.id)
+
+        if user.is_blocked:
+            await self._reject(event)
+            return None                      # ← handler chaqirilmaydi
+
+        data["user"] = user                  # ← handler argumenti
+        data["is_new_user"] = created
+        return await handler(event, data)
+
+    @staticmethod
+    async def _reject(event: TelegramObject) -&gt; None:
+        """Outer middleware Update oladi — ichidagi hodisani ochib olamiz."""
+        target = event.event if isinstance(event, Update) else event
+        if isinstance(target, Message):
+            await target.answer(texts.BLOCKED)
+        elif isinstance(target, CallbackQuery):
+            await target.answer(texts.BLOCKED, show_alert=True)</code></pre>
+    </div>
+    <div class="note danger"><span class="tag">Tuzoq — biz ham shunga tushdik</span><p><code>dp.update.middleware(...)</code> ga ulangan middleware <code>event</code> sifatida <b><code>Update</code></b> oladi, <code>Message</code> emas. <code>isinstance(event, Message)</code> hech qachon <code>True</code> bo'lmaydi. Shuning uchun <code>event.event</code> orqali ichki hodisani ochib olish kerak. Bu xatoni bizga <b>test topib berdi</b> — 13-bo'limda ko'ramiz.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="09 · Middleware">
+  <div class="wrap">
+    <span class="eyebrow">Himoya</span>
+    <h2>Throttling — flood'dan saqlanish</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/middlewares/throttling.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">class ThrottlingMiddleware(BaseMiddleware):
+    """`rate` soniyadan tez kelgan hodisalarni tashlab yuboradi."""
+
+    def __init__(self, rate: float = 0.4, cache_size: int = 10_000):
+        self.rate = rate
+        self.cache_size = cache_size
+        self._seen: dict[int, float] = {}
+
+    async def __call__(self, handler, event, data: dict):
+        tg_user = data.get("event_from_user")
+        if tg_user is None:
+            return await handler(event, data)
+
+        now = time.monotonic()
+        if now - self._seen.get(tg_user.id, 0.0) &lt; self.rate:
+            target = event.event if isinstance(event, Update) else event
+            if isinstance(target, CallbackQuery):
+                await target.answer("⏳ Sekinroq…")
+            return None
+
+        self._seen[tg_user.id] = now
+        self._prune()
+        return await handler(event, data)</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">ulash — tartib muhim</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">dp.update.middleware(ThrottlingMiddleware(rate=0.35))   # avval — arzon tekshiruv
+dp.update.middleware(AuthMiddleware())                  # keyin — bazaga so'rov</code></pre>
+    </div>
+    <div class="note good"><span class="tag">Nega shu tartibda</span><p>Throttling birinchi tursa — flood paytida bazaga <b>umuman bormaymiz</b>. Teskarisi bo'lsa, har bir spam xabar uchun SQL so'rov ketadi.</p></div>
+  </div>
+</section>
+
+<!-- ============ 10. DB ============ -->
+<section class="slide" data-sec="10 · Baza">
+  <div class="wrap divider">
+    <div class="num">10</div>
+    <h2>Ma'lumotlar bazasi</h2>
+    <p class="lead">Django ORM'ni asinxron botda ishlatish. Bitta baza — ham bot, ham admin panel uchun.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="10 · Baza">
+  <div class="wrap">
+    <span class="eyebrow">Arxitektura qarori</span>
+    <h2>Nega Django + aiogram?</h2>
+    <p>Botga admin panel kerak: mahsulot qo'shish, narx o'zgartirish, buyurtmalarni ko'rish. Buni botda yozish — haftalar. Django admin buni <b>tekinga</b> beradi.</p>
+    <div class="grid g3">
+      <div class="card ok"><h4><span class="ico">🎁</span>Tayyor admin</h4><p>Model yozdingiz — CRUD, filtr, qidiruv, inline, action'lar avtomatik paydo bo'ladi.</p></div>
+      <div class="card tg"><h4><span class="ico">🔗</span>Bitta manba</h4><p>Bot va admin panel <b>bir xil modellar</b> bilan ishlaydi. Ma'lumot ikkilanmaydi, sinxronizatsiya kerak emas.</p></div>
+      <div class="card vio"><h4><span class="ico">🧬</span>Migratsiyalar</h4><p>Schema o'zgarishi versiyalanadi: <code>makemigrations</code> → <code>migrate</code>. Jamoada ishlash oson.</p></div>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">loyiha strukturasi</span></div>
+<pre><code class="lang-text">AIOGRAM_PRO/
+├── config/                 # Django sozlamalari
+│   └── settings.py         # BOT_TOKEN, ADMIN_IDS shu yerda
+├── core/                   # Django app: modellar + admin
+│   ├── models.py
+│   ├── admin.py
+│   ├── notifier.py         # admin paneldan Telegram'ga xabar
+│   ├── demo_images.py      # mahsulot rasmlarini chizadi (Pillow)
+│   └── management/commands/
+│       ├── runbot.py       # python manage.py runbot
+│       ├── botcheck.py     # tayyorlik tekshiruvi
+│       ├── seed_demo.py    # demo katalog + rasmlar
+│       └── setrole.py      # rol berish
+├── bot/                    # aiogram qismi
+│   ├── loader.py           # Bot + Dispatcher yig'ish
+│   ├── callbacks.py        # CallbackData factory'lar
+│   ├── texts.py            # barcha matnlar bitta joyda
+│   ├── states/  filters/  middlewares/  keyboards/
+│   ├── services/           # DB qatlami (sync_to_async)
+│   ├── utils/              # format, render, notify, events
+│   └── handlers/
+│       ├── client/  courier/  admin/
+│       ├── common.py  errors.py
+├── tests/                  # 68 ta test
+└── presentation/           # shu prezentatsiya</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="10 · Baza">
+  <div class="wrap">
+    <span class="eyebrow">Asosiy qiyinchilik</span>
+    <h2>Sinxron ORM + asinxron bot</h2>
+    <p>Django ORM — sinxron. Uni to'g'ridan-to'g'ri <code>async def</code> ichida chaqirsangiz:</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">xato</span></div>
+<pre><code class="lang-text">django.core.exceptions.SynchronousOnlyOperation:
+You cannot call this from an async context - use a thread or sync_to_async.</code></pre>
+    </div>
+    <h3>Yechim: <code>sync_to_async</code> bilan o'ralgan servis qatlami</h3>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/services/cart.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from asgiref.sync import sync_to_async
+from django.db import transaction
+from django.db.models import F
+
+
+@sync_to_async
+def add(telegram_id: int, product_id: int, qty: int = 1) -&gt; int:
+    """Savatga qo'shadi, yangi sonni qaytaradi (0 = muvaffaqiyatsiz)."""
+    cart = _cart_of(telegram_id)
+    if not cart or qty &lt; 1:
+        return 0
+    if not Product.objects.filter(pk=product_id, is_active=True).exists():
+        return 0
+
+    with transaction.atomic():
+        item, created = CartItem.objects.get_or_create(
+            cart=cart, product_id=product_id, defaults={"quantity": qty}
+        )
+        if not created:
+            # F() — poyga holatiga (race condition) chidamli o'sish
+            CartItem.objects.filter(pk=item.pk).update(quantity=F("quantity") + qty)
+            item.refresh_from_db(fields=["quantity"])
+    return item.quantity</code></pre>
+    </div>
+    <p>Handler'da esa oddiy: <code>new_qty = await cart_service.add(user_id, product_id, 2)</code></p>
+  </div>
+</section>
+
+<section class="slide" data-sec="10 · Baza">
+  <div class="wrap">
+    <span class="eyebrow">Eng nozik tuzoq</span>
+    <h2>Lazy loading — async'da portlaydi</h2>
+    <div class="grid g2">
+      <div class="card bad">
+        <h4><span class="ico">💥</span>Ishlamaydi</h4>
+        <div class="code" style="margin:8px 0 0">
+<pre><code class="lang-python">order = await get_order(1)
+print(order.user.full_name)
+# ↑ SynchronousOnlyOperation!
+# FK hozir yangi SQL so'rov qiladi</code></pre>
+        </div>
+      </div>
+      <div class="card ok">
+        <h4><span class="ico">✅</span>Ishlaydi</h4>
+        <div class="code" style="margin:8px 0 0">
+<pre><code class="lang-python">@sync_to_async
+def get(order_id: int) -&gt; dict | None:
+    order = (Order.objects
+        .select_related("user", "courier")
+        .prefetch_related("items")
+        .filter(pk=order_id).first())
+    return serialize(order) if order else None</code></pre>
+        </div>
+      </div>
+    </div>
+    <div class="note good"><span class="tag">Bizning qoida</span><p>Servis qatlami handler'ga <b>hech qachon "jonli" model obyektini bermaydi</b> — u <code>dict</code> qaytaradi. Shunda handler'da tasodifan lazy FK'ga tegib ketish <b>imkonsiz</b> bo'ladi.</p></div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/services/orders.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">def serialize(order: Order) -&gt; dict:
+    """Order'ni tekis dict'ga aylantiradi — lazy FK xavfi yo'qoladi."""
+    return {
+        "id": order.pk,
+        "status": order.status,
+        "status_display": order.get_status_display(),
+        "total": order.total,
+        "client_id": order.user.telegram_id,
+        "client_name": order.user.full_name,
+        "courier_id": order.courier.telegram_id if order.courier else None,
+        "courier_name": order.courier.full_name if order.courier else None,
+        "items": [
+            {"name": i.product_name, "qty": i.quantity,
+             "price": i.unit_price, "subtotal": i.subtotal}
+            for i in order.items.all()          # prefetch qilingan
+        ],
+    }</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="10 · Baza">
+  <div class="wrap">
+    <span class="eyebrow">Ishga tushirish</span>
+    <h2>Bot — Django management command</h2>
+    <p>Botni <code>python manage.py runbot</code> qilib ishga tushiramiz. Shunda Django o'zi sozlanadi: settings, ORM, migratsiyalar — hammasi tayyor.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">core/management/commands/runbot.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">class Command(BaseCommand):
+    help = "Telegram botni long-polling rejimida ishga tushiradi"
+
+    def add_arguments(self, parser):
+        parser.add_argument("--skip-updates", action="store_true")
+
+    def handle(self, *args, **options):
+        if not settings.BOT_TOKEN:
+            raise CommandError("BOT_TOKEN .env faylida ko'rsatilmagan.")
+        try:
+            asyncio.run(run(options["skip_updates"]))
+        except KeyboardInterrupt:
+            self.stdout.write(self.style.WARNING("\nBot to'xtatildi."))
+        except TelegramUnauthorizedError as exc:
+            raise CommandError(f"BOT_TOKEN noto'g'ri: {exc}") from exc
+
+
+async def run(skip_updates: bool) -&gt; None:
+    bot = build_bot()
+    dp = build_dispatcher()
+    try:
+        me = await bot.get_me()
+        logger.info("Starting bot @%s (id=%s)", me.username, me.id)
+        await set_commands(bot)
+        if skip_updates:
+            await bot.delete_webhook(drop_pending_updates=True)
+        await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+    finally:
+        await bot.session.close()      # ← sessiyani doim yopish
+        await dp.storage.close()</code></pre>
+    </div>
+    <div class="note warn"><span class="tag">Nega <code>try/finally</code> butun blokni o'raydi</span><p>Agar <code>get_me()</code> xato bersa (token noto'g'ri) va <code>try</code> undan keyin boshlansa — aiohttp sessiyasi yopilmay qoladi: <code>Unclosed client session</code>. Kichik narsa, lekin production'da resurs oqishi.</p></div>
+  </div>
+</section>
+
+<!-- ============ 11. XATOLIKLAR ============ -->
+<section class="slide" data-sec="11 · Xatoliklar">
+  <div class="wrap divider">
+    <div class="num">11</div>
+    <h2>Xatoliklar va barqarorlik</h2>
+    <p class="lead">Production'da bot yiqilmasligi kerak. Telegram sizni bloklaganda nima qilamiz?</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="11 · Xatoliklar">
+  <div class="wrap">
+    <span class="eyebrow">Markazlashgan ushlash</span>
+    <h2>Error handler</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/handlers/errors.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">router = Router(name="errors")
+
+
+@router.errors()
+async def catch_all(event: ErrorEvent) -&gt; bool:
+    exc = event.exception
+
+    # "message is not modified" — bu xato emas, shovqin
+    if isinstance(exc, TelegramBadRequest) and "message is not modified" in str(exc):
+        return True
+
+    logger.exception("Unhandled error while processing update", exc_info=exc)
+
+    update = event.update
+    try:
+        if getattr(update, "callback_query", None):
+            await update.callback_query.answer(texts.SOMETHING_WRONG, show_alert=True)
+        elif getattr(update, "message", None):
+            await update.message.answer(texts.SOMETHING_WRONG)
+    except Exception:
+        logger.debug("Failed to notify user about the error")
+    return True          # True = ushladik, bot ishlashda davom etadi</code></pre>
+    </div>
+    <div class="note"><span class="tag">Nega birinchi ulanadi</span><p><code>dp.include_router(errors.router)</code> eng birinchi turadi — shunda pastdagi <b>barcha</b> router'lardagi xatoliklar shu yerga tushadi va bot hech qachon yiqilmaydi.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="11 · Xatoliklar">
+  <div class="wrap">
+    <span class="eyebrow">Bilish shart</span>
+    <h2>Asosiy istisnolar</h2>
+    <table class="tbl">
+      <tr><th>Istisno</th><th>Sababi</th><th>Nima qilish</th></tr>
+      <tr><td><code>TelegramForbiddenError</code></td><td>Foydalanuvchi botni bloklagan</td><td>Bazada belgilash, boshqa xabar yubormaslik</td></tr>
+      <tr><td><code>TelegramRetryAfter</code></td><td>Flood limit — juda tez yubordingiz</td><td><code>await asyncio.sleep(exc.retry_after)</code> va qayta urinish</td></tr>
+      <tr><td><code>TelegramBadRequest</code></td><td>Noto'g'ri HTML, eski xabar, bo'sh matn</td><td>Matnni <code>escape</code> qilish, holatni tekshirish</td></tr>
+      <tr><td><code>TelegramNotFound</code></td><td>Chat/xabar topilmadi</td><td>E'tiborsiz qoldirish yoki tozalash</td></tr>
+      <tr><td><code>TelegramUnauthorizedError</code></td><td>Token noto'g'ri yoki bekor qilingan</td><td>Ishga tushishda darhol to'xtatish</td></tr>
+    </table>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/utils/notify.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">async def safe_send(bot: Bot, chat_id: int, text: str, reply_markup=None, **kwargs) -&gt; bool:
+    try:
+        await bot.send_message(chat_id, text, reply_markup=reply_markup, **kwargs)
+        return True
+    except TelegramRetryAfter as exc:
+        await asyncio.sleep(exc.retry_after)
+        return await safe_send(bot, chat_id, text, reply_markup, **kwargs)
+    except TelegramForbiddenError:
+        logger.info("User %s blocked the bot", chat_id)
+        return False
+    except Exception as exc:
+        logger.warning("send_message to %s failed: %s", chat_id, exc)
+        return False
+
+
+async def fan_out(bot, chat_ids, text, reply_markup=None, delay: float = 0.05):
+    """Reklama tarqatish: sekundiga ~20 ta xabar — Telegram limitiga mos."""
+    sent = failed = 0
+    for chat_id in chat_ids:
+        if await safe_send(bot, chat_id, text, reply_markup):
+            sent += 1
+        else:
+            failed += 1
+        await asyncio.sleep(delay)
+    return sent, failed</code></pre>
+    </div>
+    <div class="note warn"><span class="tag">Telegram limitlari</span><p>Bitta chatga — sekundiga <b>1</b> xabar. Umumiy — sekundiga <b>30</b> xabar. Guruhga — daqiqasiga <b>20</b>. Broadcast'da <code>sleep(0.05)</code> qo'ymasangiz, 100-chi xabardan keyin bot bloklanadi.</p></div>
+  </div>
+</section>
+
+<!-- ============ 12. LOYIHA ============ -->
+<section class="slide" data-sec="12 · Loyiha">
+  <div class="wrap divider">
+    <div class="num">12</div>
+    <h2>Real loyiha: «Tez Yetkazish»</h2>
+    <p class="lead">Uchta rol, to'liq buyurtma sikli, Django admin panel. Barcha bilimlarni bir joyga yig'amiz.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="12 · Loyiha">
+  <div class="wrap">
+    <span class="eyebrow">Talablar</span>
+    <h2>Kim nima qila oladi</h2>
+    <div class="grid g3">
+      <div class="card tg">
+        <h4><span class="ico">👤</span>Mijoz</h4>
+        <ul class="clean check">
+          <li>Ro'yxatdan o'tish (ism + telefon)</li>
+          <li>Kategoriya → mahsulot ko'rish</li>
+          <li>Savatga qo'shish, sonini o'zgartirish</li>
+          <li>Lokatsiya <b>yoki</b> matnli manzil</li>
+          <li>Naqd / karta tanlash</li>
+          <li>Buyurtma tarixi va holati</li>
+          <li><b>«Qabul qildim»</b> tasdig'i</li>
+        </ul>
+      </div>
+      <div class="card ok">
+        <h4><span class="ico">🛵</span>Kuryer</h4>
+        <ul class="clean check">
+          <li>Smena ochish / yopish</li>
+          <li>Bo'sh buyurtmalar ro'yxati</li>
+          <li>«Men olaman» — biriktirish</li>
+          <li>Mijoz lokatsiyasini olish</li>
+          <li>Bir bosishda qo'ng'iroq</li>
+          <li>«Yetkazdim» belgilash</li>
+          <li>Shaxsiy statistika</li>
+        </ul>
+      </div>
+      <div class="card vio">
+        <h4><span class="ico">⚙️</span>Admin</h4>
+        <ul class="clean check">
+          <li>Yangi buyurtma bildirishnomasi</li>
+          <li>Tasdiqlash / sabab bilan bekor qilish</li>
+          <li>Holatni qo'lda o'zgartirish</li>
+          <li>Statistika: tushum, TOP mahsulot</li>
+          <li>Do'konni ochish / yopish</li>
+          <li>Reklama tarqatish</li>
+          <li>Django admin: to'liq CRUD</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note"><span class="tag">Diqqat</span><p>Rol <b>bazada</b> saqlanadi (<code>TgUser.role</code>), <code>ADMIN_IDS</code> esa faqat birinchi adminni "urug'lantirish" uchun. Shunda yangi kuryerni Django admin panelidan bir bosishda qo'shasiz — kodga tegmasdan.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="12 · Loyiha">
+  <div class="wrap">
+    <span class="eyebrow">Ma'lumot modeli</span>
+    <h2>Buyurtma holatlari</h2>
+    <div class="flow">
+      <div class="step"><b>mijoz</b>🕐 new</div><span class="arr">→</span>
+      <div class="step"><b>admin</b>✅ confirmed</div><span class="arr">→</span>
+      <div class="step"><b>admin</b>👨‍🍳 preparing</div><span class="arr">→</span>
+      <div class="step"><b>kuryer</b>🛵 delivering</div><span class="arr">→</span>
+      <div class="step"><b>kuryer</b>📦 awaiting_confirm</div><span class="arr">→</span>
+      <div class="step"><b>mijoz</b>🎉 completed</div>
+    </div>
+    <p>Istalgan bosqichda <code>canceled</code> ga o'tishi mumkin. Har bir o'zgarish <code>OrderStatusLog</code> ga yoziladi — kim, qachon, nima sababdan.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">core/models.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">class OrderStatus(models.TextChoices):
+    NEW = "new", "Yangi"
+    CONFIRMED = "confirmed", "Tasdiqlandi"
+    PREPARING = "preparing", "Tayyorlanmoqda"
+    DELIVERING = "delivering", "Yo'lda"
+    AWAITING_CONFIRM = "awaiting_confirm", "Mijoz tasdig'i kutilmoqda"
+    COMPLETED = "completed", "Yakunlandi"
+    CANCELED = "canceled", "Bekor qilindi"
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
+    product = models.ForeignKey(Product, on_delete=models.PROTECT)
+    product_name = models.CharField("Mahsulot nomi", max_length=180)   # ← nusxa
+    unit_price = models.DecimalField("Dona narxi", max_digits=12, decimal_places=2)
+    quantity = models.PositiveIntegerField("Soni", default=1)</code></pre>
+    </div>
+    <div class="note good"><span class="tag">Muhim biznes qoida</span><p>Buyurtmada mahsulot <b>nomi va narxi nusxalanadi</b> (<code>product_name</code>, <code>unit_price</code>). Ertaga narx oshsa — eski chek o'zgarmaydi. Buni test bilan qulflaganmiz: <code>test_order_snapshots_price_at_purchase_time</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="12 · Loyiha">
+  <div class="wrap">
+    <span class="eyebrow">Poyga holati</span>
+    <h2>Ikki kuryer bitta buyurtmani olsa?</h2>
+    <p>Ikki kuryer bir vaqtda «Men olaman» bosdi. Naiv kod ikkalasiga ham "sizga biriktirildi" deydi. Yechim — <b>shartli atomik <code>UPDATE</code></b>.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/services/orders.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">@sync_to_async
+def courier_take(order_id: int, courier_tg_id: int) -&gt; tuple[dict | None, str]:
+    courier = TgUser.objects.filter(telegram_id=courier_tg_id).first()
+    if not courier:
+        return None, "no_courier"
+
+    with transaction.atomic():
+        taken = Order.objects.filter(
+            pk=order_id,
+            courier__isnull=True,                      # ← shart SQL ichida
+            status__in=[OrderStatus.CONFIRMED, OrderStatus.PREPARING],
+        ).update(courier=courier,
+                 status=OrderStatus.DELIVERING,
+                 delivering_at=timezone.now())
+
+        if not taken:              # 0 qator o'zgardi = kimdir oldin ulgurdi
+            return None, "taken"
+
+        OrderStatusLog.objects.create(order_id=order_id,
+                                      status=OrderStatus.DELIVERING,
+                                      actor=courier, note="Kuryer oldi")
+    return serialize(_load(order_id)), "ok"</code></pre>
+    </div>
+    <div class="grid g2">
+      <div class="card bad"><h4><span class="ico">❌</span>Naiv usul</h4><p><code>order = get(id)</code> → <code>if order.courier is None:</code> → <code>order.save()</code>. Ikki so'rov orasida boshqa kuryer ulgurishi mumkin.</p></div>
+      <div class="card ok"><h4><span class="ico">✅</span>To'g'ri usul</h4><p>Tekshiruv va yozish — <b>bitta SQL</b>. Baza o'zi atomik kafolat beradi. <code>update()</code> nechta qator o'zgarganini qaytaradi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="12 · Loyiha">
+  <div class="wrap">
+    <span class="eyebrow">Hodisalar</span>
+    <h2>Rollar bir-biriga qanday xabar beradi</h2>
+    <p>Bildirishnomalarni handler ichiga sochib tashlamaymiz — hammasi <code>bot/utils/events.py</code> da, hodisa nomi bo'yicha.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">bot/utils/events.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">async def on_order_created(bot: Bot, order: dict) -&gt; None:
+    """Mijoz buyurtma berdi → barcha adminlarga karta + lokatsiya."""
+    for admin_id in await user_service.admin_ids():
+        await safe_send(bot, admin_id, admin_card(order), ikb.admin_order_actions(order))
+        if order.get("latitude") is not None:
+            await safe_location(bot, admin_id, order["latitude"], order["longitude"])
+    if settings.ORDER_CHANNEL_ID:
+        await safe_send(bot, int(settings.ORDER_CHANNEL_ID), admin_card(order))
+
+
+async def on_order_confirmed(bot: Bot, order: dict) -&gt; None:
+    """Admin tasdiqladi → mijozga xabar, smenadagi kuryerlarga taklif."""
+    await safe_send(bot, order["client_id"], texts.CLIENT_CONFIRMED.format(id=order["id"]))
+
+    couriers = await user_service.courier_ids(only_on_shift=True)
+    if not couriers:                       # hech kim smenada bo'lmasa — hammaga
+        couriers = await user_service.courier_ids(only_on_shift=False)
+    await fan_out(bot, couriers, courier_offer_text(order), ikb.courier_take(order["id"]))
+
+
+async def on_courier_delivered(bot: Bot, order: dict) -&gt; None:
+    """Kuryer «Yetkazdim» dedi → mijozga tasdiqlash tugmasi."""
+    await safe_send(bot, order["client_id"],
+                    texts.CLIENT_AWAITING_CONFIRM.format(id=order["id"]),
+                    ikb.receipt_prompt(order["id"]))</code></pre>
+    </div>
+    <div class="note good"><span class="tag">Nega alohida modul</span><p>Handler faqat <b>"nima bo'ldi"</b> ni biladi, <b>"kimga xabar berish"</b> ni emas. Ertaga SMS yoki push qo'shsangiz — bitta faylni o'zgartirasiz, 20 ta handler'ni emas.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="12 · Loyiha">
+  <div class="wrap">
+    <span class="eyebrow">Django admin</span>
+    <h2>Admin panelni jonlantirish</h2>
+    <p>Django admin standart holida ham ishlaydi, lekin bir nechta qo'shimcha uni <b>haqiqiy boshqaruv paneliga</b> aylantiradi.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">core/admin.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ("id", "status_badge", "user", "courier", "phone",
+                    "total_fmt", "payment_method", "map_link", "created_at")
+    list_filter = ("status", "payment_method", "created_at")
+    search_fields = ("id", "phone", "user__full_name", "address")
+    autocomplete_fields = ("user", "courier")
+    date_hierarchy = "created_at"
+    inlines = (OrderItemInline, OrderStatusLogInline)
+    actions = ("act_confirm", "act_preparing", "act_delivering", "act_complete", "act_cancel")
+
+    def get_queryset(self, request):                      # N+1 dan qochish
+        return super().get_queryset(request).select_related("user", "courier")
+
+    @admin.display(description="Holat", ordering="status")
+    def status_badge(self, obj):
+        return format_html(
+            '&lt;span style="background:{};color:#fff;padding:3px 9px;'
+            'border-radius:99px;font-size:11px;font-weight:600"&gt;{}&lt;/span&gt;',
+            STATUS_COLORS.get(obj.status, "#64748b"), obj.get_status_display())
+
+    @admin.display(description="Xarita")
+    def map_link(self, obj):
+        if not obj.has_location:
+            return "—"
+        return format_html('&lt;a href="https://maps.google.com/?q={},{}" '
+                           'target="_blank"&gt;📍 Ochish&lt;/a&gt;', obj.latitude, obj.longitude)</code></pre>
+    </div>
+    <div class="pill-row">
+      <span class="pill">list_display</span><span class="pill">list_editable</span>
+      <span class="pill v">list_filter</span><span class="pill v">search_fields</span>
+      <span class="pill a">inlines</span><span class="pill a">actions</span>
+      <span class="pill g">autocomplete_fields</span><span class="pill g">date_hierarchy</span>
+      <span class="pill">format_html</span><span class="pill">select_related</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="12 · Loyiha">
+  <div class="wrap">
+    <span class="eyebrow">Ko'prik</span>
+    <h2>Admin paneldan → Telegram'ga xabar</h2>
+    <p>Django admin — <b>sinxron</b> kod. Undan aiogram'ning async botini chaqirib bo'lmaydi. Yechim: kichik sinxron HTTP yuboruvchi.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">core/notifier.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">"""Django admin panelidan foydalaniladigan sinxron Telegram yuboruvchi."""
+import json, urllib.error, urllib.request
+from django.conf import settings
+
+API_URL = "https://api.telegram.org/bot{token}/{method}"
+
+
+def call(method: str, payload: dict) -&gt; dict | None:
+    token = getattr(settings, "BOT_TOKEN", "")
+    if not token:
+        logger.warning("BOT_TOKEN is empty, skipping %s", method)
+        return None
+    req = urllib.request.Request(
+        API_URL.format(token=token, method=method),
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read().decode())
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        logger.warning("Telegram %s failed: %s", method, exc)   # admin panel yiqilmaydi
+        return None</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">holat o'zgarganda ishga tushadi</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">def save_model(self, request, obj, form, change):
+    old_status = None
+    if change:
+        old_status = Order.objects.filter(pk=obj.pk).values_list("status", flat=True).first()
+    super().save_model(request, obj, form, change)
+    if old_status and old_status != obj.status:
+        self._apply_status_side_effects(obj, request)    # log + mijozga xabar</code></pre>
+    </div>
+    <div class="note good"><span class="tag">Natija</span><p>Operator Django adminda buyurtma holatini o'zgartirsa — mijoz <b>darhol</b> Telegram'da xabar oladi. Bot ishlab turishi ham shart emas.</p></div>
+  </div>
+</section>
+
+<!-- ============ 13. TEST ============ -->
+<section class="slide" data-sec="13 · Testlash">
+  <div class="wrap divider">
+    <div class="num">13</div>
+    <h2>Testlash</h2>
+    <p class="lead">Telegram'ga ulanmasdan turib, butun buyurtma siklini avtomatik tekshirish.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="13 · Testlash">
+  <div class="wrap">
+    <span class="eyebrow">G'oya</span>
+    <h2>Soxta transport (mock session)</h2>
+    <p>Aiogram'da tarmoq qatlami — <code>BaseSession</code>. Uni almashtiramiz: haqiqiy HTTP o'rniga <b>chaqiruvlarni yozib boruvchi</b> soxta sessiya qo'yamiz. Bot buni sezmaydi ham.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">tests/mocked.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">class MockedSession(BaseSession):
+    def __init__(self):
+        super().__init__()
+        self.requests: list[TelegramMethod] = []
+
+    async def make_request(self, bot, method, timeout=None):
+        self.requests.append(method)        # ← chaqiruvni yozib olamiz
+        return self._respond(bot, method)   # ← mahalliy javob qaytaramiz
+
+    def _respond(self, bot, method):
+        name = type(method).__name__
+        if name == "GetMe":
+            return TEST_BOT
+        if name in {"SendMessage", "SendPhoto", "SendLocation",
+                    "EditMessageText", "EditMessageCaption"}:
+            return self._fake_message(method)
+        return True
+
+    @property
+    def texts(self) -&gt; list[str]:
+        """Yuborilgan barcha matn va caption'lar."""
+        return [v for r in self.requests
+                for f in ("text", "caption")
+                if isinstance(v := getattr(r, f, None), str)]
+
+    def contains(self, needle: str) -&gt; bool:
+        return any(needle in t for t in self.texts)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="13 · Testlash">
+  <div class="wrap">
+    <span class="eyebrow">Qulaylik</span>
+    <h2><code>Conversation</code> — foydalanuvchi taqlidi</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">tests/mocked.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">class Conversation:
+    """Update'larni Dispatcher'ga xuddi real odam bosayotgandek uzatadi."""
+
+    async def send(self, text: str, **extra):
+        self.session.clear()
+        update = Update(update_id=self._next("_update_id"),
+                        message=self.message(text, **extra))
+        await self.dp.feed_update(self.bot, update)
+        return self.session
+
+    async def click(self, data: str, message_id: int = 1):
+        call = CallbackQuery(id=f"cb{...}", from_user=self.user,
+                             chat_instance="test-instance", data=data,
+                             message=source_message)
+        await self.dp.feed_update(self.bot,
+                                  Update(update_id=..., callback_query=call))
+        return self.session
+
+    def find_button(self, needle: str) -&gt; str | None:
+        """Oxirgi klaviaturadan tugmani matni bo'yicha topadi."""
+        for text, cb_data in self.buttons():
+            if needle in text:
+                return cb_data
+        return None</code></pre>
+    </div>
+    <div class="note"><span class="tag">Nima uchun bu kuchli</span><p>Test <b>haqiqiy Dispatcher</b> orqali o'tadi: middleware'lar, filtrlar, FSM, router tartibi — hammasi real. Faqat tarmoq soxta. Ya'ni test "kod ishlayaptimi" emas, <b>"bot ishlayaptimi"</b> ni tekshiradi.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="13 · Testlash">
+  <div class="wrap">
+    <span class="eyebrow">Natija</span>
+    <h2>To'liq sikl — bitta testda</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">tests/test_order_flow.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">async def test_full_lifecycle(registered_client, admin_user, courier,
+                              client_talk, admin_talk, courier_talk, shop):
+    """Mijoz buyurtma beradi → admin tasdiqlaydi → kuryer oladi →
+       yetkazadi → mijoz qabul qiladi."""
+
+    await fill_cart(client_talk, shop, qty=2)
+    await client_talk.click(CartCB(action="checkout").pack())
+    await client_talk.click(CheckoutCB(action="phone_ok").pack())
+    await client_talk.send_event(location=Location(latitude=41.31, longitude=69.27))
+    await client_talk.send("⏭ O'tkazib yuborish")
+    await client_talk.click(CheckoutCB(action="payment", value="cash").pack())
+    await client_talk.click(CheckoutCB(action="submit").pack())
+
+    order = await Order.objects.afirst()
+    assert order.status == OrderStatus.NEW
+
+    # --- admin tasdiqlaydi
+    session = await admin_talk.click(AdminCB(action="confirm", order_id=order.pk).pack())
+    await order.arefresh_from_db()
+    assert order.status == OrderStatus.CONFIRMED
+    to_courier = [m for m in session.calls("SendMessage") if m.chat_id == courier.telegram_id]
+    assert to_courier, "Smenadagi kuryer xabar olishi kerak"
+
+    # --- kuryer oladi va yetkazadi
+    await courier_talk.click(CourierCB(action="take", order_id=order.pk).pack())
+    session = await courier_talk.click(CourierCB(action="delivered", order_id=order.pk).pack())
+    prompt = [m for m in session.calls("SendMessage") if m.chat_id == registered_client.telegram_id]
+    assert any("Qabul qildim" in b.text
+               for row in prompt[0].reply_markup.inline_keyboard for b in row)
+
+    # --- mijoz tasdiqlaydi
+    await client_talk.click(OrderCB(action="received", order_id=order.pk).pack())
+    await order.arefresh_from_db()
+    assert order.status == OrderStatus.COMPLETED
+
+    statuses = [log.status async for log in order.logs.order_by("created_at")]
+    assert statuses == ["new", "confirmed", "delivering", "awaiting_confirm", "completed"]</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="13 · Testlash">
+  <div class="wrap">
+    <span class="eyebrow">Amaliy nozikliklar</span>
+    <h2>Django + async testda 4 ta tuzoq</h2>
+    <table class="tbl">
+      <tr><th>Muammo</th><th>Yechim</th></tr>
+      <tr><td><code>SynchronousOnlyOperation</code> test ichida</td><td>Django'ning async ORM metodlari: <code>aget</code>, <code>acreate</code>, <code>afirst</code>, <code>acount</code>, <code>asave</code>, <code>arefresh_from_db</code></td></tr>
+      <tr><td>Handler bazadagi ma'lumotni ko'rmayapti</td><td><code>@pytest.mark.django_db(transaction=True)</code> — <code>sync_to_async</code> boshqa oqimda (thread) ishlaydi, oddiy tranzaksiya ko'rinmaydi</td></tr>
+      <tr><td><code>Router is already attached</code></td><td>Router'lar modul darajasidagi singleton. Dispatcher fixture'ini <code>scope="session"</code> qiling, FSM'ni har testdan oldin tozalang</td></tr>
+      <tr><td>Testlar "jim" — hech nima yuborilmayapti</td><td>Throttling middleware update'larni tashlab yuboryapti. <code>build_dispatcher(throttle_rate=0)</code></td></tr>
+    </table>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">tests/conftest.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">@pytest.fixture(scope="session")
+def dp():
+    """Router'lar modul singleton — sessiyaga bitta Dispatcher yig'iladi."""
+    return build_dispatcher(MemoryStorage(), throttle_rate=0)
+
+
+@pytest.fixture(autouse=True)
+def _reset_fsm(dp):
+    """Har bir test toza holatdan boshlansin."""
+    dp.storage.storage.clear()
+    yield
+    dp.storage.storage.clear()</code></pre>
+    </div>
+    <div class="note good"><span class="tag">Natija</span><p>Loyihada <b>68 ta test</b>, ~2 soniyada o'tadi. Ular ro'yxatdan o'tish, savat matematikasi, minimal summa, bepul yetkazish chegarasi, rollar himoyasi, kuryer poygasi, to'liq sikl — va hatto <b>arxitektura qoidalarini</b> ham qamraydi.</p></div>
+  </div>
+</section>
+
+<!-- ============ 14. DEPLOY ============ -->
+<section class="slide" data-sec="14 · Deploy">
+  <div class="wrap divider">
+    <div class="num">14</div>
+    <h2>Ishga tushirish</h2>
+    <p class="lead">Lokal kompyuterdan serverga. Webhook, systemd, Docker.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="14 · Deploy">
+  <div class="wrap">
+    <span class="eyebrow">Webhook</span>
+    <h2>Polling'dan webhook'ga o'tish</h2>
+    <p>Handler kodi <b>umuman o'zgarmaydi</b>. Faqat ishga tushirish qismi boshqacha.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">webhook.py</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-python">from aiohttp import web
+from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
+
+WEBHOOK_PATH = "/webhook"
+BASE_URL = "https://bot.example.uz"
+SECRET = os.getenv("WEBHOOK_SECRET")      # Telegram'dan kelganini tasdiqlaydi
+
+
+async def on_startup(bot: Bot):
+    await bot.set_webhook(f"{BASE_URL}{WEBHOOK_PATH}",
+                          secret_token=SECRET,
+                          drop_pending_updates=True)
+
+
+def main():
+    dp = build_dispatcher()
+    dp.startup.register(on_startup)
+
+    app = web.Application()
+    SimpleRequestHandler(dispatcher=dp, bot=build_bot(),
+                         secret_token=SECRET).register(app, path=WEBHOOK_PATH)
+    setup_application(app, dp, bot=bot)
+    web.run_app(app, host="127.0.0.1", port=8080)</code></pre>
+    </div>
+    <div class="note warn"><span class="tag">Xavfsizlik</span><p><code>secret_token</code> ni albatta ishlating. Usiz sizning webhook manzilingizni bilgan har kim <b>soxta update</b> yuborishi mumkin — "admin buyurtmani tasdiqladi" degan yolg'on so'rov ham.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="14 · Deploy">
+  <div class="wrap">
+    <span class="eyebrow">Server</span>
+    <h2>systemd va Docker</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">/etc/systemd/system/tezbot.service</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-ini">[Unit]
+Description=Tez Yetkazish Telegram bot
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=botuser
+WorkingDirectory=/srv/tezbot
+ExecStart=/srv/tezbot/.venv/bin/python manage.py runbot
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">terminal</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now tezbot
+sudo systemctl status tezbot
+journalctl -u tezbot -f          # jonli loglar</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">docker-compose.yml</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-yaml">services:
+  web:                      # Django admin panel
+    build: .
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000
+    env_file: .env
+    depends_on: [db]
+    ports: ["8000:8000"]
+
+  bot:                      # aiogram — bir xil image, boshqa buyruq
+    build: .
+    command: python manage.py runbot
+    env_file: .env
+    depends_on: [db, redis]
+    restart: always
+
+  db:
+    image: postgres:17-alpine
+    environment: {POSTGRES_DB: tezbot, POSTGRES_PASSWORD: secret}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+
+  redis:
+    image: redis:7-alpine
+
+volumes: {pgdata: {}}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="14 · Deploy">
+  <div class="wrap">
+    <span class="eyebrow">Production</span>
+    <h2>Ishga tushirishdan oldingi ro'yxat</h2>
+    <div class="grid g2">
+      <div class="card ok">
+        <h4><span class="ico">✅</span>Bajarilishi shart</h4>
+        <ul class="clean check">
+          <li><code>DEBUG=False</code>, <code>ALLOWED_HOSTS</code> aniq</li>
+          <li>Yangi <code>SECRET_KEY</code></li>
+          <li>SQLite → <b>PostgreSQL</b></li>
+          <li>FSM → <b>RedisStorage</b></li>
+          <li>Statik fayllar: <code>collectstatic</code> + nginx</li>
+          <li>Bazaning avtomatik zaxirasi (backup)</li>
+          <li>Loglar fayl/journal'ga yozilsin</li>
+        </ul>
+      </div>
+      <div class="card bad">
+        <h4><span class="ico">⚠️</span>Ko'p uchraydigan xatolar</h4>
+        <ul class="clean cross">
+          <li>Ikki joyda bir vaqtda polling → <code>TelegramConflictError</code></li>
+          <li><code>.env</code> git'ga tushib ketgan</li>
+          <li>Broadcast'da <code>sleep</code> yo'q → flood ban</li>
+          <li><code>media/</code> uchun nginx sozlanmagan</li>
+          <li>Vaqt zonasi UTC qolgan → statistika noto'g'ri</li>
+          <li>Migratsiyalar deploy'da ishlatilmagan</li>
+        </ul>
+      </div>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">deploy ketma-ketligi</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-bash">git pull
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
+pytest -q                                   # testlar o'tsin
+sudo systemctl restart tezbot gunicorn</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 15. RETSEPT ============ -->
+<section class="slide" data-sec="15 · Retsept">
+  <div class="wrap divider">
+    <div class="num">15</div>
+    <h2>Universal retsept</h2>
+    <p class="lead">Bu kursning yakuniy mahsuli. Yetkazib berish botiga ham, navbat botiga ham, so'rovnoma botiga ham bir xil ishlaydigan 8 qadam.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="15 · Retsept">
+  <div class="wrap">
+    <span class="eyebrow">Kod yozishdan oldin</span>
+    <h2>1–4 qadam: o'ylash</h2>
+    <div class="grid g2">
+      <div class="card tg">
+        <h4><span class="ico">1️⃣</span>Maqsadni bitta jumlada yozing</h4>
+        <p><i>"Bu bot <b>[kim]</b> ga <b>[nima]</b> qilishda yordam beradi."</i></p>
+        <p>✅ «Bu bot mijozga taom buyurtma qilishda yordam beradi»<br>
+           ❌ «Bu bot hamma narsani qiladi»</p>
+        <p class="dim">Jumla yozilmasa — hali o'ylab bo'lmagansiz. Kod bu muammoni hal qilmaydi.</p>
+      </div>
+      <div class="card vio">
+        <h4><span class="ico">2️⃣</span>Rollarni sanang</h4>
+        <p>Odatda 1 dan 4 tagacha:</p>
+        <p>Yetkazish → <b>mijoz · kuryer · admin</b><br>
+           Navbat → <b>bemor · shifokor · registrator</b><br>
+           So'rovnoma → <b>ishtirokchi · tashkilotchi</b></p>
+        <p class="dim">Har bir rol → alohida router papkasi.</p>
+      </div>
+      <div class="card acc">
+        <h4><span class="ico">3️⃣</span>Ssenariylarni yozing</h4>
+        <p>Har bir rol uchun «men … qilaman» jumlalari:</p>
+        <p><code>men menyuni ko'raman</code><br>
+           <code>men savatga qo'shaman</code><br>
+           <code>men manzilimni yuboraman</code></p>
+        <p class="dim"><b>Har bir jumla = kamida bitta handler.</b> Ro'yxat tugagach, botning hajmini bilasiz.</p>
+      </div>
+      <div class="card ok">
+        <h4><span class="ico">4️⃣</span>Ekranlar xaritasini chizing</h4>
+        <div class="code" style="margin:6px 0 0">
+<pre><code class="lang-text">/start
+ └─ Asosiy menyu
+     ├─ Menyu ─▶ Kategoriya ─▶ Mahsulot
+     ├─ Savat ─▶ Checkout (FSM)
+     ├─ Buyurtmalarim ─▶ Karta
+     └─ Profil</code></pre>
+        </div>
+        <p class="dim" style="margin-top:8px">Bu xarita to'g'ridan-to'g'ri klaviatura fayllariga aylanadi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="15 · Retsept">
+  <div class="wrap">
+    <span class="eyebrow">Kod yozish</span>
+    <h2>5–8 qadam: qurish</h2>
+    <h3>5️⃣ Ma'lumot modelini chizing</h3>
+    <p>Har bir <b>ot</b> (mijoz, buyurtma, mahsulot) — ehtimol model. Har bir <b>bog'lanish</b> — FK.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">ER diagramma</span></div>
+<pre><code class="lang-text">TgUser ──1:1──▶ Cart ──1:N──▶ CartItem ──N:1──▶ Product ──N:1──▶ Category
+   │
+   └──1:N──▶ Order ──1:N──▶ OrderItem
+                │
+                └──1:N──▶ OrderStatusLog</code></pre>
+    </div>
+    <p>Har bir model uchun uchta savol: <b>(1)</b> bu ma'lumot o'zgaradimi — tarixiy qiymat kerak bo'lsa nusxasini saqlang;
+       <b>(2)</b> kim o'chira oladi — <code>CASCADE</code> yoki <code>PROTECT</code>;
+       <b>(3)</b> bu bo'yicha qidiriladimi — <code>db_index=True</code>.</p>
+
+    <h3>6️⃣ Kod yozish tartibi — doim bir xil</h3>
+    <table class="tbl">
+      <tr><th>#</th><th>Qatlam</th><th>Fayl</th><th>Savol</th></tr>
+      <tr><td>1</td><td><b>Model</b></td><td><code>core/models.py</code></td><td>Qanday ma'lumot saqlanadi?</td></tr>
+      <tr><td>2</td><td>Migratsiya</td><td><code>makemigrations</code> + <code>migrate</code></td><td>—</td></tr>
+      <tr><td>3</td><td>Admin</td><td><code>core/admin.py</code></td><td>Operator buni qanday boshqaradi?</td></tr>
+      <tr><td>4</td><td><b>Servis</b></td><td><code>bot/services/</code></td><td>Bazadan qanday olinadi?</td></tr>
+      <tr><td>5</td><td>Matn</td><td><code>bot/texts.py</code></td><td>Foydalanuvchi nimani o'qiydi?</td></tr>
+      <tr><td>6</td><td>Klaviatura</td><td><code>bot/keyboards/</code></td><td>Qanday tugmalar bo'ladi?</td></tr>
+      <tr><td>7</td><td>State</td><td><code>bot/states/</code></td><td>Ko'p qadamli bo'lsa — bosqichlar</td></tr>
+      <tr><td>8</td><td><b>Handler</b></td><td><code>bot/handlers/</code></td><td>Kim, qachon, nima qiladi?</td></tr>
+      <tr><td>9</td><td>Event</td><td><code>bot/utils/events.py</code></td><td>Boshqa rollarga xabar kerakmi?</td></tr>
+      <tr><td>10</td><td>Test</td><td><code>tests/</code></td><td>Buni qanday isbotlayman?</td></tr>
+    </table>
+    <div class="note warn"><span class="tag">Yo'nalish muhim</span><p>Pastdan yuqoriga (model → handler) yurish shart. Handler'dan boshlash chalkashlikka olib keladi.</p></div>
+    <p><b>7️⃣ Sinovdan o'tkazing</b> — <code>pytest -q</code>, keyin har bir rol uchun to'liq siklni Telegramda bosib chiqing.<br>
+       <b>8️⃣ Ishga tushiring</b> — <code>manage.py botcheck</code> bilan tayyorlikni tekshirib, 14-bo'limdagi ro'yxat bo'yicha.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="15 · Retsept">
+  <div class="wrap">
+    <span class="eyebrow">Isbot</span>
+    <h2>Retsept boshqa botlarda ham ishlaydi</h2>
+    <p>Modellar, matnlar va ekranlar o'zgaradi. <b>Struktura — bir xil.</b></p>
+    <div class="grid g3">
+      <div class="card tg">
+        <h4><span class="ico">🏥</span>Navbat boti</h4>
+        <p><b>Rollar:</b> bemor · shifokor · registrator</p>
+        <p><b>Modellar:</b> <code>Specialty</code>, <code>Doctor</code>, <code>Slot</code>, <code>Appointment</code></p>
+        <p><b>FSM:</b> yo'nalish → shifokor → kun → vaqt → tasdiq</p>
+        <p><b>Nozik joy:</b> bitta slot ikki kishiga berilmasin → shartli <code>update()</code></p>
+      </div>
+      <div class="card vio">
+        <h4><span class="ico">📝</span>Test boti</h4>
+        <p><b>Rollar:</b> talaba · o'qituvchi</p>
+        <p><b>Modellar:</b> <code>Quiz</code>, <code>Question</code>, <code>Choice</code>, <code>Attempt</code></p>
+        <p><b>FSM:</b> kerak emas — joriy savol <code>Attempt</code> da</p>
+        <p><b>Nozik joy:</b> <code>edit_message_text</code> bilan keyingi savolga o'tish — chat toza qoladi</p>
+      </div>
+      <div class="card ok">
+        <h4><span class="ico">🎧</span>Support boti</h4>
+        <p><b>Rollar:</b> mijoz · operator · supervizor</p>
+        <p><b>Modellar:</b> <code>Ticket</code>, <code>TicketMessage</code></p>
+        <p><b>FSM:</b> mavzu → matn → ilova</p>
+        <p><b>Nozik joy:</b> operator javobi mijozga <b>bot nomidan</b> boradi</p>
+      </div>
+    </div>
+    <div class="note good"><span class="tag">Xulosa</span><p>Agar siz shu 8 qadamni bir marta bosib chiqsangiz — ikkinchi bot uchun bu qo'llanmaga qaytishingiz shart emas. Algoritm boshingizda qoladi.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="15 · Retsept">
+  <div class="wrap">
+    <span class="eyebrow">Tuzoqlar · 1-qism</span>
+    <h2>Oldindan bilib qo'ying (1–10)</h2>
+    <p>Bularning har biri amaliyotda soatlab vaqt oladi. Oldindan bilsangiz — bir daqiqa.</p>
+    <table class="tbl">
+      <tr><th>#</th><th>Muammo</th><th>Sabab</th><th>Yechim</th></tr>
+      <tr><td>1</td><td><code>/start</code> ishlamayapti</td><td>Yuqorida filtrsiz <code>@dp.message()</code> turibdi</td><td>Filtrsiz handler eng oxirida</td></tr>
+      <tr><td>2</td><td>Admin buyrug'i user handler'ga tushmoqda</td><td>Router tartibi noto'g'ri</td><td>Admin router'ini oldin ulang</td></tr>
+      <tr><td>3</td><td>Tugmada soat aylanaveradi</td><td><code>call.answer()</code> chaqirilmagan</td><td>Har bir callback handler'da chaqiring</td></tr>
+      <tr><td>4</td><td>«Lokatsiya yuborish» ishlamaydi</td><td>Desktop Telegram lokatsiya yubora olmaydi</td><td>Matnli muqobil + oldindan ogohlantirish</td></tr>
+      <tr><td>5</td><td><code>SynchronousOnlyOperation</code></td><td>Async ichida sinxron ORM</td><td><code>sync_to_async</code> bilan o'rang</td></tr>
+      <tr><td>6</td><td>Xuddi shu xato — handler'da</td><td>Lazy FK: <code>order.user.name</code></td><td><code>select_related</code> + <code>dict</code> qaytarish</td></tr>
+      <tr><td>7</td><td><code>TelegramBadRequest</code></td><td>Ismda <code>&lt;</code> yoki <code>&amp;</code> bor</td><td><code>html.escape()</code> yoki <code>hbold()</code></td></tr>
+      <tr><td>8</td><td>Uzun matn yuborilmayapti</td><td>4096 belgi limiti</td><td>Bo'lib yuboring</td></tr>
+      <tr><td>9</td><td><code>callback_data</code> xatosi</td><td>64 baytdan oshgan</td><td><code>CallbackData</code> factory, qisqa prefiks</td></tr>
+      <tr><td>10</td><td>100-chi xabardan keyin ban</td><td>Broadcast'da pauza yo'q</td><td><code>await asyncio.sleep(0.05)</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-sec="15 · Retsept">
+  <div class="wrap">
+    <span class="eyebrow">Tuzoqlar · 2-qism</span>
+    <h2>Oldindan bilib qo'ying (11–20)</h2>
+    <table class="tbl">
+      <tr><th>#</th><th>Muammo</th><th>Sabab</th><th>Yechim</th></tr>
+      <tr><td>11</td><td><code>TelegramConflictError</code></td><td>Ikki joyda polling ishlayapti</td><td>Eskisini o'chiring</td></tr>
+      <tr><td>12</td><td>Restartdan keyin FSM unutildi</td><td><code>MemoryStorage</code></td><td>Production'da <code>RedisStorage</code></td></tr>
+      <tr><td>13</td><td>Foydalanuvchi FSM'da qamalib qoldi</td><td><code>/cancel</code> yo'q yoki pastda</td><td>Global cancel, eng birinchi router'da</td></tr>
+      <tr><td>14</td><td>Tugma yorlig'i ism bo'lib saqlandi</td><td>Matn filtri yorliqni ham qabul qildi</td><td><code>is_button_label()</code> bilan tekshiring</td></tr>
+      <tr><td>15</td><td>Rasm admin panelda 404</td><td><code>DEBUG</code> da media URL sozlanmagan</td><td><code>static(settings.MEDIA_URL, …)</code></td></tr>
+      <tr><td>16</td><td>Statistika noto'g'ri</td><td>Vaqt zonasi UTC qolgan</td><td><code>TIME_ZONE = "Asia/Tashkent"</code></td></tr>
+      <tr><td>17</td><td>Eski narx bilan chek chiqdi</td><td>Narx nusxalanmagan</td><td><code>OrderItem.unit_price</code> snapshot</td></tr>
+      <tr><td>18</td><td>Ikki kuryer bitta buyurtmani oldi</td><td>Python'da <code>if</code> bilan tekshirilgan</td><td>Shartli <code>update()</code> — SQL ichida</td></tr>
+      <tr><td>19</td><td><code>Unclosed client session</code></td><td>Xato paytida sessiya yopilmadi</td><td><code>try/finally</code> butun blokni o'rasin</td></tr>
+      <tr><td>20</td><td>Test hech nima ko'rmayapti</td><td>Throttling middleware bloklayapti</td><td>Testda <code>throttle_rate=0</code></td></tr>
+    </table>
+    <div class="note danger"><span class="tag">Bu jadval nazariy emas</span><p>Ro'yxatdagi <b>4, 6, 15, 19, 20-punktlar</b> shu loyihani yozish jarayonida haqiqatan uchradi va tuzatildi. Qolganlari — oldingi loyihalardan.</p></div>
+  </div>
+</section>
+
+<!-- ============ YAKUN ============ -->
+<section class="slide" data-sec="Yakun">
+  <div class="wrap">
+    <span class="eyebrow">Amaliyot</span>
+    <h2>Loyihani o'z kompyuteringizda ishga tushirish</h2>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">1 — muhit</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-bash">python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env
+# .env ichida: BOT_TOKEN va ADMIN_IDS ni to'ldiring</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">2 — baza va demo ma'lumot</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-bash">python manage.py migrate
+python manage.py createsuperuser
+python manage.py seed_demo --admin-id &lt;sizning_telegram_id&gt;
+# 6 kategoriya, 31 mahsulot va ularning rasmlari avtomatik yaratiladi
+
+# kuryer qo'shish (u avval botga /start yuborgan bo'lsin)
+python manage.py setrole 123456789 courier</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">3 — tayyorlikni tekshirish</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-bash">python manage.py botcheck</code></pre>
+    </div>
+    <p>Bu buyruq hamma narsani bir zumda tekshiradi: token haqiqiymi, migratsiyalar qo'llanganmi, katalog bo'shmi, do'kon ochiqmi, admin va kuryer bormi, webhook polling'ga xalaqit bermayaptimi. Har bir muammoga <b>aniq yechim</b> ham yozib beradi.</p>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">botcheck natijasi</span></div>
+<pre><code class="lang-text">  Katalog
+  ──────────────────────────────────────────────
+  ✅ Katalog: 6 kategoriya, 31 mahsulot
+  ✅ Barcha 31 mahsulotda rasm bor
+  ✅ Do'kon ochiq (9:00-23:00)
+
+  Telegram
+  ──────────────────────────────────────────────
+  ✅ Bot topildi: @my_delivery_bot
+  ✅ Webhook o'rnatilmagan — long polling uchun tayyor
+
+  🎉 Hammasi joyida.</code></pre>
+    </div>
+    <div class="code">
+      <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span class="code-name">4 — ikkita jarayon</span><button class="copy">nusxa</button></div>
+<pre><code class="lang-bash">python manage.py runbot          # 1-terminal: bot
+python manage.py runserver       # 2-terminal: admin panel
+# http://127.0.0.1:8000/admin/
+
+pytest -q                        # testlar</code></pre>
+    </div>
+    <div class="note"><span class="tag">Telegram ID ni qanday bilish</span><p>Telegram'da <b>@userinfobot</b> ga <code>/start</code> yozing — u sizning raqamli ID'ingizni qaytaradi. Shu raqamni <code>.env</code> dagi <code>ADMIN_IDS</code> ga yozasiz.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="Yakun">
+  <div class="wrap">
+    <span class="eyebrow">Mustaqil ish</span>
+    <h2>Mashqlar — oson'dan qiyinga</h2>
+    <div class="grid g2">
+      <div class="task">
+        <h4>🟢 1-daraja</h4>
+        <ul class="clean">
+          <li>Mahsulot kartasiga <b>«❤️ Sevimlilarga»</b> tugmasini qo'shing</li>
+          <li>Buyurtma kartasida <b>bosqich indikatori</b> chiqaring: 🟢🟢⚪️⚪️⚪️</li>
+          <li><code>/random</code> — tasodifiy mahsulot tavsiya qilsin</li>
+        </ul>
+      </div>
+      <div class="task">
+        <h4>🟡 2-daraja</h4>
+        <ul class="clean">
+          <li><b>Promokod</b> tizimi: <code>Promo</code> modeli, foiz/summa chegirma, amal qilish muddati, ishlatilish limiti</li>
+          <li>Buyurtma yakunlangach <b>1–5 yulduz baho</b> so'rash, kuryer reytingini hisoblash</li>
+          <li>Katalogda <b>qidiruv</b>: <code>inline_query</code> orqali</li>
+        </ul>
+      </div>
+      <div class="task">
+        <h4>🟠 3-daraja</h4>
+        <ul class="clean">
+          <li><b>Ikki tilli interfeys</b> (uz/ru): <code>texts.py</code> ni lug'atga aylantiring, tilni <code>TgUser.language</code> dan oling, middleware orqali <code>i18n</code> soling</li>
+          <li><b>Yetkazish narxini masofaga qarab</b> hisoblang (do'kon koordinatasidan Haversine formulasi bilan)</li>
+          <li>Kuryerga <b>«Yaqin buyurtmalar»</b> — o'z lokatsiyasiga eng yaqinlarini ko'rsatish</li>
+        </ul>
+      </div>
+      <div class="task">
+        <h4>🔴 4-daraja</h4>
+        <ul class="clean">
+          <li><b>Click / Payme</b> orqali onlayn to'lov (<code>pre_checkout_query</code>)</li>
+          <li><b>Webhook</b> ga o'tkazish + Docker Compose bilan deploy</li>
+          <li><b>Analitika paneli</b>: Django admin ichida grafik (kunlik tushum, konversiya)</li>
+          <li>Har bir yangi funksiya uchun <b>test</b> yozing — qamrov pasaymasin</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="Yakun">
+  <div class="wrap">
+    <span class="eyebrow">Xotirada qolsin</span>
+    <h2>10 ta asosiy qoida</h2>
+    <div class="grid g2">
+      <div class="card tg"><h4>1 · Tordan kengga</h4><p>Router va handler tartibi — birinchi moslik g'olib. Admin router'i har doim yuqorida.</p></div>
+      <div class="card tg"><h4>2 · <code>call.answer()</code></h4><p>Har bir callback handler'da. Unutsangiz — foydalanuvchi soatni ko'radi.</p></div>
+      <div class="card vio"><h4>3 · <code>CallbackData</code> factory</h4><p>Qo'lda satr yig'ish yo'q. Tiplar, validatsiya, 64 bayt nazorati tekinga keladi.</p></div>
+      <div class="card vio"><h4>4 · FSM'dan chiqish yo'li</h4><p><code>/cancel</code> global va eng yuqorida. Foydalanuvchi qamalib qolmasin.</p></div>
+      <div class="card ok"><h4>5 · Servis qatlami dict qaytarsin</h4><p>Handler'ga jonli ORM obyekti bermang — lazy FK async'da portlaydi.</p></div>
+      <div class="card ok"><h4>6 · Poyga holatini SQL'da yeching</h4><p>Shartli <code>update()</code>, <code>F()</code>, <code>transaction.atomic()</code>. Python'da <code>if</code> — kech.</p></div>
+      <div class="card acc"><h4>7 · Narxni nusxalang</h4><p>Buyurtmada mahsulot nomi va narxi snapshot bo'lsin. Tarix o'zgarmasin.</p></div>
+      <div class="card acc"><h4>8 · Har doim <code>safe_send</code></h4><p>Foydalanuvchi botni bloklagan bo'lishi mumkin. Bitta xato butun broadcast'ni to'xtatmasin.</p></div>
+      <div class="card bad"><h4>9 · Matnlar bitta faylda</h4><p><code>texts.py</code>. Tarjima, tahrir, brend o'zgarishi — bir joydan.</p></div>
+      <div class="card bad"><h4>10 · Test yozing</h4><p>Mock sessiya bilan butun sikl 2 soniyada tekshiriladi. Biz middleware xatosini shu yo'l bilan topdik.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="Yakun">
+  <div class="wrap hero">
+    <span class="eyebrow">Tugadi</span>
+    <h1>Endi o'zingiz<br>quring</h1>
+    <p class="sub">Bilim kod yozganda mustahkamlanadi. Loyihani oching, biror funksiyani buzing, tuzating, keyin yangisini qo'shing — eng tez o'rganish yo'li shu.</p>
+    <div class="hero-meta">
+      <span class="chip"><b>docs</b> docs.aiogram.dev</span>
+      <span class="chip"><b>API</b> core.telegram.org/bots/api</span>
+      <span class="chip"><b>Django</b> docs.djangoproject.com</span>
+      <span class="chip"><b>chat</b> @aiogram_uz</span>
+    </div>
+    <p class="dim" style="margin-top:30px;font-size:14px"><span class="kbd">O</span> — mundarija · <span class="kbd">P</span> — PDF qilib saqlash</p>
+  </div>
+</section>
+
+</div><!-- /#deck -->
+
+<div id="ov"><h3>Mundarija</h3><div id="ov-body"></div></div>
+
+<div id="hint">
+  <span class="kbd">←</span><span class="kbd">→</span> slayd ·
+  <span class="kbd">O</span> mundarija ·
+  <span class="kbd">F</span> ekran ·
+  <span class="kbd">P</span> PDF
+</div>
+
+<div id="hud">
+  <span class="sec" id="hud-sec"></span>
+  <button class="navbtn" id="prev" title="Oldingi">◀</button>
+  <span class="cnt"><b id="cur">1</b> / <span id="tot">1</span></span>
+  <button class="navbtn" id="next" title="Keyingi">▶</button>
+  <button class="navbtn" id="ovbtn" title="Mundarija">☰</button>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------------- Python / bash / text highlighter ---------------- */
+  const PY_KW = new Set(("False None True and as assert async await break class continue def del elif else "+
+    "except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case").split(" "));
+  const PY_BI = new Set(("print len range int str float bool list dict set tuple type isinstance super property "+
+    "staticmethod classmethod enumerate zip sorted sum min max any all open getattr setattr hasattr Exception "+
+    "ValueError TypeError KeyError RuntimeError abs round format").split(" "));
+
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+  function highlightPython(src){
+    let out = "", i = 0;
+    const n = src.length;
+    while (i < n){
+      const c = src[i];
+
+      // comment
+      if (c === "#"){
+        let j = src.indexOf("\n", i); if (j < 0) j = n;
+        out += `<span class="tok-com">${esc(src.slice(i,j))}</span>`; i = j; continue;
+      }
+      // triple-quoted string
+      if (src.startsWith('"""', i) || src.startsWith("'''", i)){
+        const q = src.substr(i,3);
+        let j = src.indexOf(q, i+3); j = j < 0 ? n : j+3;
+        out += `<span class="tok-str">${esc(src.slice(i,j))}</span>`; i = j; continue;
+      }
+      // string (with optional f/r/b prefix)
+      if (c === '"' || c === "'"){
+        let j = i+1;
+        while (j < n && src[j] !== c){ if (src[j] === "\\") j++; j++; }
+        j = Math.min(j+1, n);
+        out += `<span class="tok-str">${esc(src.slice(i,j))}</span>`; i = j; continue;
+      }
+      // decorator
+      if (c === "@" && /[A-Za-z_]/.test(src[i+1] || "")){
+        let j = i+1; while (j < n && /[\w.]/.test(src[j])) j++;
+        out += `<span class="tok-dec">${esc(src.slice(i,j))}</span>`; i = j; continue;
+      }
+      // number
+      if (/\d/.test(c) && !/[\w]/.test(src[i-1] || " ")){
+        let j = i; while (j < n && /[\d_.xXaAbBcCdDeEfF]/.test(src[j])) j++;
+        out += `<span class="tok-num">${esc(src.slice(i,j))}</span>`; i = j; continue;
+      }
+      // word
+      if (/[A-Za-z_]/.test(c)){
+        let j = i; while (j < n && /\w/.test(src[j])) j++;
+        const w = src.slice(i,j);
+        const prev = src.slice(0,i).match(/(\w+)\s+$/);
+        let cls = "";
+        if (PY_KW.has(w)) cls = "tok-kw";
+        else if (w === "self" || w === "cls") cls = "tok-self";
+        else if (prev && (prev[1] === "def")) cls = "tok-fn";
+        else if (prev && (prev[1] === "class")) cls = "tok-cls";
+        else if (src[j] === "(") cls = "tok-fn";
+        else if (PY_BI.has(w)) cls = "tok-bi";
+        else if (/^[A-Z][A-Za-z0-9_]*$/.test(w)) cls = "tok-cls";
+        out += cls ? `<span class="${cls}">${esc(w)}</span>` : esc(w);
+        i = j; continue;
+      }
+      out += esc(c); i++;
+    }
+    return out;
+  }
+
+  function highlightShell(src){
+    return esc(src)
+      .replace(/(^|\n)(#[^\n]*)/g, (m,a,b) => `${a}<span class="tok-com">${b}</span>`)
+      .replace(/(&quot;[^&]*?&quot;)/g, '<span class="tok-str">$1</span>')
+      .replace(/\b(pip|python|python3|source|sudo|systemctl|journalctl|git|docker|pytest|cp|mkdir|export)\b/g,
+               '<span class="tok-fn">$1</span>')
+      .replace(/(\s)(--?[a-zA-Z][\w-]*)/g, '$1<span class="tok-num">$2</span>');
+  }
+
+  function highlightIni(src){
+    return esc(src)
+      .replace(/(^|\n)(\[[^\]\n]+\])/g, (m,a,b) => `${a}<span class="tok-cls">${b}</span>`)
+      .replace(/(^|\n)([A-Za-z][\w]*)(=)/g, (m,a,b,c) => `${a}<span class="tok-fn">${b}</span>${c}`);
+  }
+
+  function highlightYaml(src){
+    return esc(src)
+      .replace(/(^|\n)(\s*)([\w.-]+)(:)/g, (m,a,b,c,d) => `${a}${b}<span class="tok-fn">${c}</span>${d}`)
+      .replace(/(#[^\n]*)/g, '<span class="tok-com">$1</span>');
+  }
+
+  document.querySelectorAll("pre code").forEach(el => {
+    const lang = (el.className.match(/lang-(\w+)/) || [,"text"])[1];
+    const raw = el.textContent;
+    if (lang === "python") el.innerHTML = highlightPython(raw);
+    else if (lang === "bash") el.innerHTML = highlightShell(raw);
+    else if (lang === "ini") el.innerHTML = highlightIni(raw);
+    else if (lang === "yaml") el.innerHTML = highlightYaml(raw);
+    else if (lang === "html") el.innerHTML = esc(raw).replace(/(&lt;\/?[\w-]+)/g, '<span class="tok-kw">$1</span>');
+    /* text: leave as-is */
+    el.dataset.raw = raw;
+  });
+
+  /* ---------------- copy buttons ---------------- */
+  document.querySelectorAll(".copy").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const code = btn.closest(".code").querySelector("code");
+      try { await navigator.clipboard.writeText(code.dataset.raw ?? code.textContent); }
+      catch { return; }
+      const old = btn.textContent;
+      btn.textContent = "✓ olindi"; btn.classList.add("done");
+      setTimeout(() => { btn.textContent = old; btn.classList.remove("done"); }, 1400);
+    });
+  });
+
+  /* ---------------- deck engine ---------------- */
+  const slides = [...document.querySelectorAll(".slide")];
+  const bar = document.getElementById("bar");
+  const curEl = document.getElementById("cur");
+  const secEl = document.getElementById("hud-sec");
+  document.getElementById("tot").textContent = slides.length;
+
+  let idx = 0;
+
+  function go(n, push = true){
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle("on", i === idx));
+    slides[idx].scrollTop = 0;
+    bar.style.width = ((idx + 1) / slides.length * 100) + "%";
+    curEl.textContent = idx + 1;
+    secEl.textContent = slides[idx].dataset.sec || "";
+    document.querySelectorAll(".ov-item").forEach((el, i) => el.classList.toggle("cur", i === idx));
+    if (push) history.replaceState(null, "", "#" + (idx + 1));
+  }
+
+  const next = () => go(idx + 1);
+  const prev = () => go(idx - 1);
+
+  /* overview */
+  const ov = document.getElementById("ov");
+  const ovBody = document.getElementById("ov-body");
+  const groups = new Map();
+  slides.forEach((s, i) => {
+    const key = s.dataset.sec || "—";
+    if (!groups.has(key)) groups.set(key, []);
+    const h = s.querySelector("h1, h2");
+    groups.get(key).push({ i, title: h ? h.textContent.replace(/\s+/g, " ").trim() : "Slayd" });
+  });
+  for (const [sec, items] of groups){
+    const box = document.createElement("div");
+    box.className = "ov-sec";
+    box.innerHTML = `<h4>${sec}</h4><div class="ov-grid"></div>`;
+    const grid = box.querySelector(".ov-grid");
+    items.forEach(({ i, title }) => {
+      const cell = document.createElement("div");
+      cell.className = "ov-item";
+      cell.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span>${title}</span>`;
+      cell.addEventListener("click", () => { toggleOverview(false); go(i); });
+      grid.appendChild(cell);
+    });
+    ovBody.appendChild(box);
+  }
+  function toggleOverview(force){
+    const on = force ?? !ov.classList.contains("on");
+    ov.classList.toggle("on", on);
+    if (on) document.querySelector(".ov-item.cur")?.scrollIntoView({ block: "center" });
+  }
+
+  /* controls */
+  document.getElementById("next").addEventListener("click", next);
+  document.getElementById("prev").addEventListener("click", prev);
+  document.getElementById("ovbtn").addEventListener("click", () => toggleOverview());
+
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (ov.classList.contains("on") && (k === "Escape" || k.toLowerCase() === "o")){ toggleOverview(false); return; }
+    if (k === "ArrowRight" || k === "PageDown" || k === " "){ e.preventDefault(); next(); }
+    else if (k === "ArrowLeft" || k === "PageUp"){ e.preventDefault(); prev(); }
+    else if (k === "Home"){ e.preventDefault(); go(0); }
+    else if (k === "End"){ e.preventDefault(); go(slides.length - 1); }
+    else if (k === "ArrowDown"){ slides[idx].scrollBy({ top: 220, behavior: "smooth" }); e.preventDefault(); }
+    else if (k === "ArrowUp"){ slides[idx].scrollBy({ top: -220, behavior: "smooth" }); e.preventDefault(); }
+    else if (k.toLowerCase() === "o"){ e.preventDefault(); toggleOverview(); }
+    else if (k.toLowerCase() === "f"){
+      e.preventDefault();
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+    else if (k.toLowerCase() === "p"){ e.preventDefault(); window.print(); }
+  });
+
+  /* touch swipe */
+  let tx = 0, ty = 0;
+  document.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) dx < 0 ? next() : prev();
+  }, { passive: true });
+
+  /* deep link */
+  const start = parseInt((location.hash || "#1").slice(1), 10);
+  go(Number.isFinite(start) && start > 0 ? start - 1 : 0, false);
+})();
+</script>

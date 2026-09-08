@@ -1,0 +1,216 @@
+# ============================================================
+#  7-DARS — SERVIS QATLAMI
+#
+#  Bu — bot bilan baza orasidagi YAGONA ko'prik.
+#  Handler hech qachon to'g'ridan-to'g'ri Product.objects ga tegmaydi.
+#
+#  IKKI QOIDA:
+#   1. Har bir funksiya @sync_to_async bilan o'ralgan
+#   2. Har bir funksiya dict qaytaradi, model obyektini EMAS
+# ============================================================
+
+from asgiref.sync import sync_to_async
+
+from shop.models import Category, Product
+
+
+def narx(son) -> str:
+    """Decimal(32000) -> '32 000 so'm'"""
+    return f"{int(son):,}".replace(",", " ") + " so'm"
+
+
+def _kategoriya_dict(k: Category) -> dict:
+    return {"id": k.pk, "nom": k.nom, "emoji": k.emoji,
+            "toliq_nom": f"{k.emoji} {k.nom}".strip()}
+
+
+def _mahsulot_dict(m: Product) -> dict:
+    return {"id": m.pk, "nom": m.nom, "tavsif": m.tavsif,
+            "narx": int(m.narx), "kategoriya_id": m.kategoriya_id}
+
+
+@sync_to_async
+def kategoriyalar() -> list[dict]:
+    """Faqat ichida mahsuloti bor kategoriyalar."""
+    qs = Category.objects.filter(faol=True, mahsulotlar__faol=True).distinct()
+    return [_kategoriya_dict(k) for k in qs]
+
+
+@sync_to_async
+def kategoriya_top(kategoriya_id: int) -> dict | None:
+    k = Category.objects.filter(pk=kategoriya_id, faol=True).first()
+    return _kategoriya_dict(k) if k else None
+
+
+@sync_to_async
+def mahsulotlar(kategoriya_id: int) -> list[dict]:
+    qs = Product.objects.filter(kategoriya_id=kategoriya_id, faol=True)
+    return [_mahsulot_dict(m) for m in qs]
+
+
+@sync_to_async
+def mahsulot_top(mahsulot_id: int) -> dict | None:
+    m = Product.objects.filter(pk=mahsulot_id, faol=True).first()
+    return _mahsulot_dict(m) if m else None
+
+
+@sync_to_async
+def mahsulotlar_by_ids(idlar: list[int]) -> dict[int, dict]:
+    """Savat uchun: {id: mahsulot_dict} ko'rinishida qaytaradi."""
+    qs = Product.objects.filter(pk__in=idlar, faol=True)
+    return {m.pk: _mahsulot_dict(m) for m in qs}
+
+
+# ============================================================
+#  8-DARS — Foydalanuvchi, savat va buyurtma servislari
+# ============================================================
+
+from decimal import Decimal
+
+from django.db import transaction
+from django.db.models import F
+
+from shop.models import Cart, CartItem, Order, OrderItem, OrderStatus, TgUser
+
+
+@sync_to_async
+def user_olish(telegram_id: int, ism: str) -> dict:
+    user, _ = TgUser.objects.get_or_create(
+        telegram_id=telegram_id, defaults={"ism": ism[:255]})
+    Cart.objects.get_or_create(user=user)
+    return {"id": user.pk, "telegram_id": user.telegram_id,
+            "ism": user.ism, "telefon": user.telefon}
+
+
+def _savat(telegram_id: int) -> Cart | None:
+    user = TgUser.objects.filter(telegram_id=telegram_id).first()
+    if not user:
+        return None
+    savat, _ = Cart.objects.get_or_create(user=user)
+    return savat
+
+
+@sync_to_async
+def savatga_qoshish(telegram_id: int, mahsulot_id: int, soni: int = 1) -> int:
+    savat = _savat(telegram_id)
+    if not savat or soni < 1:
+        return 0
+    if not Product.objects.filter(pk=mahsulot_id, faol=True).exists():
+        return 0
+    with transaction.atomic():
+        element, yangi = CartItem.objects.get_or_create(
+            savat=savat, mahsulot_id=mahsulot_id, defaults={"soni": soni})
+        if not yangi:
+            # F() — ikki tugma bir vaqtda bosilsa ham son to'g'ri qoladi
+            CartItem.objects.filter(pk=element.pk).update(soni=F("soni") + soni)
+            element.refresh_from_db(fields=["soni"])
+    return element.soni
+
+
+@sync_to_async
+def savat_ozgartirish(telegram_id: int, mahsulot_id: int, farq: int) -> int:
+    savat = _savat(telegram_id)
+    if not savat:
+        return 0
+    element = CartItem.objects.filter(savat=savat, mahsulot_id=mahsulot_id).first()
+    if not element:
+        return 0
+    yangi = element.soni + farq
+    if yangi < 1:
+        element.delete()
+        return 0
+    element.soni = yangi
+    element.save(update_fields=["soni"])
+    return yangi
+
+
+@sync_to_async
+def savatdan_ochirish(telegram_id: int, mahsulot_id: int) -> None:
+    savat = _savat(telegram_id)
+    if savat:
+        CartItem.objects.filter(savat=savat, mahsulot_id=mahsulot_id).delete()
+
+
+@sync_to_async
+def savat_tozalash(telegram_id: int) -> None:
+    savat = _savat(telegram_id)
+    if savat:
+        CartItem.objects.filter(savat=savat).delete()
+
+
+@sync_to_async
+def savat_olish(telegram_id: int) -> list[dict]:
+    """To'liq savat — bitta so'rov bilan, mahsulot ma'lumoti qo'shilgan."""
+    savat = _savat(telegram_id)
+    if not savat:
+        return []
+    qatorlar = CartItem.objects.filter(savat=savat).select_related("mahsulot")
+    return [
+        {"id": q.mahsulot_id, "nom": q.mahsulot.nom, "narx": int(q.mahsulot.narx),
+         "soni": q.soni, "summa": int(q.mahsulot.narx) * q.soni}
+        for q in qatorlar
+    ]
+
+
+@sync_to_async
+def savat_dona(telegram_id: int) -> int:
+    savat = _savat(telegram_id)
+    if not savat:
+        return 0
+    return sum(CartItem.objects.filter(savat=savat).values_list("soni", flat=True))
+
+
+@sync_to_async
+def mahsulot_soni_savatda(telegram_id: int, mahsulot_id: int) -> int:
+    savat = _savat(telegram_id)
+    if not savat:
+        return 0
+    return (CartItem.objects.filter(savat=savat, mahsulot_id=mahsulot_id)
+            .values_list("soni", flat=True).first() or 0)
+
+
+@sync_to_async
+def buyurtma_yaratish(telegram_id: int, ism: str, telefon: str,
+                      manzil: str, tolov: str) -> dict | None:
+    """Savatni buyurtmaga aylantiradi va savatni tozalaydi."""
+    user = TgUser.objects.filter(telegram_id=telegram_id).first()
+    if not user:
+        return None
+    savat, _ = Cart.objects.get_or_create(user=user)
+    qatorlar = list(CartItem.objects.filter(savat=savat).select_related("mahsulot"))
+    if not qatorlar:
+        return None
+
+    jami = sum((q.mahsulot.narx * q.soni for q in qatorlar), Decimal("0"))
+
+    with transaction.atomic():
+        buyurtma = Order.objects.create(
+            user=user, ism=ism[:255], telefon=telefon[:32],
+            manzil=manzil[:255], tolov=tolov, jami=jami)
+        OrderItem.objects.bulk_create([
+            OrderItem(buyurtma=buyurtma, mahsulot=q.mahsulot,
+                      mahsulot_nomi=q.mahsulot.nom,   # ← NUSXA
+                      narx=q.mahsulot.narx,           # ← NUSXA
+                      soni=q.soni)
+            for q in qatorlar
+        ])
+        user.ism, user.telefon = ism[:255], telefon[:32]
+        user.save(update_fields=["ism", "telefon"])
+        CartItem.objects.filter(savat=savat).delete()
+
+    return {"id": buyurtma.pk, "jami": int(jami),
+            "elementlar": [{"nom": q.mahsulot.nom, "soni": q.soni,
+                            "narx": int(q.mahsulot.narx)} for q in qatorlar]}
+
+
+@sync_to_async
+def buyurtmalarim(telegram_id: int, limit: int = 10) -> list[dict]:
+    qs = (Order.objects.filter(user__telegram_id=telegram_id)
+          .prefetch_related("elementlar")[:limit])
+    return [
+        {"id": o.pk, "holat": o.get_holat_display(), "jami": int(o.jami),
+         "sana": o.yaratilgan.strftime("%d.%m.%Y %H:%M"),
+         "elementlar": [{"nom": e.mahsulot_nomi, "soni": e.soni, "narx": int(e.narx)}
+                        for e in o.elementlar.all()]}
+        for o in qs
+    ]
