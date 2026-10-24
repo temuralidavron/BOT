@@ -78,6 +78,7 @@ async def profil(message: Message):
         f"Ism: <b>{u.full_name}</b>\n"
         f"Username: @{u.username or '—'}\n"
         f"ID: <code>{u.id}</code>"
+        f"Jami{ u }"
     )
 
 
